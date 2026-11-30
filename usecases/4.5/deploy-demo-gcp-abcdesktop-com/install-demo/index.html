@@ -1,0 +1,6765 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Guide to deploying the full abcdesktop.io demo platform on Google Cloud Platform, including PersistentVolumeClaims, OAuth 2.0 configuration, and application installation.">
+      
+      
+        <meta name="author" content="abcdesktop.io contributors">
+      
+      
+        <link rel="canonical" href="https://www.abcdesktop.io/usecases/4.5/deploy-demo-gcp-abcdesktop-com/install-demo/">
+      
+      
+        <link rel="prev" href="../configure-kubernetes-cluster-gcp/">
+      
+      
+        <link rel="next" href="../automate-with-scripts/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../../../img/abcdesktop128x128.ico">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+    
+    
+      
+        <title>Install the abcdesktop.io Demo on GCP | abcdesktop.io - www.abcdesktop.io</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../../../assets/stylesheets/main.ec1eaa64.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../../../css/custom-admonition.css">
+    
+      <link rel="stylesheet" href="../../../../css/drawio-darkmode.css">
+    
+    <script>__md_scope=new URL("../../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+  
+
+
+  
+  
+
+<script id="__analytics">function __md_analytics(){function e(){dataLayer.push(arguments)}window.dataLayer=window.dataLayer||[],e("js",new Date),e("config","G-TN9YC7J01Z"),document.addEventListener("DOMContentLoaded",(function(){document.forms.search&&document.forms.search.query.addEventListener("blur",(function(){this.value&&e("event","search",{search_term:this.value})}));document$.subscribe((function(){var t=document.forms.feedback;if(void 0!==t)for(var a of t.querySelectorAll("[type=submit]"))a.addEventListener("click",(function(a){a.preventDefault();var n=document.location.pathname,d=this.getAttribute("data-md-value");e("event","feedback",{page:n,data:d}),t.firstElementChild.disabled=!0;var r=t.querySelector(".md-feedback__note [data-md-value='"+d+"']");r&&(r.hidden=!1)})),t.hidden=!1})),location$.subscribe((function(t){e("config","G-TN9YC7J01Z",{page_path:t.pathname})}))}));var t=document.createElement("script");t.async=!0,t.src="https://www.googletagmanager.com/gtag/js?id=G-TN9YC7J01Z",document.getElementById("__analytics").insertAdjacentElement("afterEnd",t)}</script>
+  
+    <script>"undefined"!=typeof __md_analytics&&__md_analytics()</script>
+  
+
+    
+    
+  
+
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+
+  
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../../apple-touch-icon.png" />
+  <link rel="manifest" href="../../../../site.webmanifest" />
+  <meta name="theme-color" content="#4051b5" />
+
+  
+  <meta http-equiv="content-language" content="en-US" />
+  <meta name="language" content="en-US" />
+
+  
+  <meta name="google-site-verification" content="cn5FMLWtcp8qOn1Vs1QDV3JFHbkO5Rv4Q1x2mDph8O4" />
+
+  
+  <meta property="og:locale"    content="en_US" />
+  <meta property="og:type"      content="website" />
+  <meta property="og:site_name" content="abcdesktop.io" />
+  <meta property="og:url"       content="https://www.abcdesktop.io/usecases/4.5/deploy-demo-gcp-abcdesktop-com/install-demo/" />
+  
+  <meta property="og:title"       content="Install the abcdesktop.io Demo on GCP | abcdesktop.io" />
+  
+  
+  <meta property="og:description" content="Guide to deploying the full abcdesktop.io demo platform on Google Cloud Platform, including PersistentVolumeClaims, OAuth 2.0 configuration, and application installation." />
+  
+
+  
+  
+  
+  <meta property="og:image"         content="https://www.abcdesktop.io/img/abcdesktop-home-release-4.4.png" />
+  <meta property="og:image:width"   content="1200" />
+  <meta property="og:image:height"  content="630" />
+  <meta name="twitter:image"        content="https://www.abcdesktop.io/img/abcdesktop-home-release-4.4.png" />
+  <meta name="twitter:image:alt"    content="abcdesktop.io — Open Source Kubernetes Virtual Desktop" />
+  
+
+  
+  <meta name="twitter:card"        content="summary_large_image" />
+  <meta name="twitter:site"        content="@abcdesktopIO" />
+  
+  <meta name="twitter:title"       content="Install the abcdesktop.io Demo on GCP | abcdesktop.io" />
+  
+  
+  <meta name="twitter:description" content="Guide to deploying the full abcdesktop.io demo platform on Google Cloud Platform, including PersistentVolumeClaims, OAuth 2.0 configuration, and application installation." />
+  
+
+  
+  <script type="application/ld+json">
+  [
+    {
+      "@context": "https://schema.org",
+      "@type": "SoftwareApplication",
+      "name": "abcdesktop.io",
+      "alternateName": ["abcdesktop", "abc desktop"],
+      "applicationCategory": "BusinessApplication",
+      "applicationSubCategory": "Virtual Desktop Infrastructure",
+      "operatingSystem": "Linux, Kubernetes",
+      "url": "https://www.abcdesktop.io",
+      "sameAs": [
+        "https://github.com/abcdesktopio",
+        "https://hub.docker.com/u/abcdesktopio"
+      ],
+      "description": "abcdesktop.io is a free, open source Kubernetes virtual desktop platform delivering remote browser isolation open source (RBI) and Remote Application Isolation (RAI). A self-hosted DaaS and VDI open source Kubernetes alternative to Apache Guacamole and Kasm Workspaces, accessible from any HTML5 web browser — no client-side installation required.",
+      "keywords": "remote browser isolation open source, Kubernetes virtual desktop, apache guacamole alternative, kasm workspaces alternative, VDI open source Kubernetes, DaaS self-hosted, remote application isolation, desktopless",
+      "inLanguage": "en-US",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD",
+        "availability": "https://schema.org/InStock"
+      },
+      "softwareVersion": "4.5",
+      "license": "https://github.com/abcdesktopio/docs/blob/main/LICENSE",
+      "creator": {
+        "@type": "Organization",
+        "name": "abcdesktop.io",
+        "url": "https://www.abcdesktop.io"
+      }
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "Organization",
+      "name": "abcdesktop.io",
+      "url": "https://www.abcdesktop.io",
+      "logo": "https://www.abcdesktop.io/img/abcdesktop.svg",
+      "sameAs": [
+        "https://github.com/abcdesktopio"
+      ],
+      "address": {
+        "@type": "PostalAddress",
+        "addressCountry": "FR"
+      }
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      "name": "abcdesktop.io Documentation",
+      "url": "https://www.abcdesktop.io",
+      "inLanguage": "en-US",
+      "potentialAction": {
+        "@type": "SearchAction",
+        "target": {
+          "@type": "EntryPoint",
+          "urlTemplate": "https://www.abcdesktop.io?q={search_term_string}"
+        },
+        "query-input": "required name=search_term_string"
+      }
+    }
+  ]
+  </script>
+
+  
+  
+
+  
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Install the abcdesktop.io Demo on GCP | abcdesktop.io - www.abcdesktop.io" />
+<meta property="og:description" content="Guide to deploying the full abcdesktop.io demo platform on Google Cloud Platform, including PersistentVolumeClaims, OAuth 2.0 configuration, and application installation." />
+<meta property="og:image" content="https://www.abcdesktop.io/assets/images/social/usecases/4.5/deploy-demo-gcp-abcdesktop-com/install-demo.png" />
+<meta property="og:image:type" content="image/png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:url" content="https://www.abcdesktop.io/usecases/4.5/deploy-demo-gcp-abcdesktop-com/install-demo/" />
+<meta property="twitter:card" content="summary_large_image" />
+<meta property="twitter:title" content="Install the abcdesktop.io Demo on GCP | abcdesktop.io - www.abcdesktop.io" />
+<meta property="twitter:description" content="Guide to deploying the full abcdesktop.io demo platform on Google Cloud Platform, including PersistentVolumeClaims, OAuth 2.0 configuration, and application installation." />
+<meta property="twitter:image" content="https://www.abcdesktop.io/assets/images/social/usecases/4.5/deploy-demo-gcp-abcdesktop-com/install-demo.png" />
+</head>
+  
+  
+    <body dir="ltr">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#install-demo-platform-on-gcp-cluster" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../../../.." title="www.abcdesktop.io" class="md-header__button md-logo" aria-label="www.abcdesktop.io" data-md-component="logo">
+      
+  <img src="../../../../img/abcdesktop.svg" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            www.abcdesktop.io
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Install the abcdesktop.io Demo on GCP | abcdesktop.io
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/abcdesktopio/docs" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    abcdesktopio/docs
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../../.." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../../requirements/" class="md-tabs__link">
+          
+  
+  
+  Quick Start
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../../architecture/overview/" class="md-tabs__link">
+          
+  
+  
+  Advanced
+
+        </a>
+      </li>
+    
+  
+
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../../contribute/overview/" class="md-tabs__link">
+          
+  
+  
+  Contribute
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../../overview/" class="md-tabs__link">
+          
+  
+  
+  Use cases
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../../solutions/kubernetes-vdi/" class="md-tabs__link">
+          
+  
+  
+  Solutions
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../../compare/overview/" class="md-tabs__link">
+          
+  
+  
+  Compare
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../../faq/faq/" class="md-tabs__link">
+          
+  
+  
+  FAQ
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../../../ebook/ebook-abcdesktop-en.pdf" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Ebook
+
+      </a>
+    </li>
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../../.." title="www.abcdesktop.io" class="md-nav__button md-logo" aria-label="www.abcdesktop.io" data-md-component="logo">
+      
+  <img src="../../../../img/abcdesktop.svg" alt="logo">
+
+    </a>
+    www.abcdesktop.io
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/abcdesktopio/docs" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    abcdesktopio/docs
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Quick Start
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Quick Start
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../requirements/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Requirements
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2_2" id="__nav_2_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Install Core
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Install Core
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../install/4.5/script/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Script
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../install/4.5/helm/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Helm
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_2_3" id="__nav_2_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Install Applications
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Install Applications
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../install/4.5/applicationoverview/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../install/4.5/install-applications/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Script
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../install/4.5/applicationwithconsole/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Console
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_2_4" id="__nav_2_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Uninstall
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Uninstall
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../uninstall/4.5/script/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Script
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../uninstall/4.5/helm/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Helm
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Advanced
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Advanced
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_1" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_1" id="__nav_3_1_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_1_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_1">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Architecture
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../architecture/overview/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_2" id="__nav_3_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Install On-Premises
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Install On-Premises
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../advanced/4.5/install/onpremises/kind/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Kind
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../install/4.5/script/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Script
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../install/4.5/helm/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Helm
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../advanced/4.5/install/onpremises/minikube/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    MiniKube
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_3" id="__nav_3_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Install On Cloud
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Install On Cloud
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_3_1" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_3_1" id="__nav_3_3_1_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    AWS
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_3_3_1_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_3_1">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    AWS
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../cloudproviders/4.5/aws/aws/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Install on Amazon AWS with Elastic Kubernetes Service
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../cloudproviders/4.5/aws/aws-loadbalancer/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Expose using a load balancer
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../cloudproviders/4.5/aws/aws-nginx-ingress-controller/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Expose using a nginx ingress controller
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_3_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_3_2" id="__nav_3_3_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    AZURE
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_3_3_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_3_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    AZURE
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../cloudproviders/4.5/azure/azure/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Install on Microsoft AZURE Kubernetes service
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../cloudproviders/4.5/azure/azure-loadbalancer/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Expose using a load balancer
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../cloudproviders/4.5/azure/azure-nginx-ingress-controller/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Expose using a nginx ingress controller
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_3_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_3_3" id="__nav_3_3_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Digital Ocean
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_3_3_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_3_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Digital Ocean
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../cloudproviders/4.5/digitalocean/digitalocean/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Install on Digital Ocean Kubernetes cluster
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../cloudproviders/4.5/digitalocean/digitalocean-loadbalancer/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Expose using a load balancer
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../cloudproviders/4.5/digitalocean/digitalocean-nginx-ingress-controller/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Expose using a nginx ingress controller
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_3_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_3_4" id="__nav_3_3_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    GCP
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_3_3_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_3_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    GCP
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../cloudproviders/4.5/gcp/gcp/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Install on Google GCP Kubernetes cluster
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../cloudproviders/4.5/gcp/gcp-loadbalancer/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Expose using a load balancer
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../cloudproviders/4.5/gcp/gcp-gke-ingress-controller/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Expose using a GKE ingress controller
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_3_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_3_5" id="__nav_3_3_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    OVH
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_3_3_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_3_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    OVH
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../cloudproviders/4.5/ovh/ovh/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Install on OVHcloud Kubernetes cluster
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../cloudproviders/4.5/ovh/ovh-loadbalancer/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Expose using a load balancer
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../cloudproviders/4.5/ovh/ovh-nginx-ingress-controller/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Expose using a nginx ingress controller
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_4" id="__nav_3_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Applications
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Applications
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../advanced/4.5/applications/appList/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Catalog of all applications
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../advanced/4.5/applications/simplestapplicationxeyes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Build a sample xeyes from scratch
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../advanced/4.5/applications/simplestapplicationxedit/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Build a sample xedit with icon from scratch
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../advanced/4.5/applications/simplestapplicationchromium/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Build a sample chromium from scratch
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../advanced/4.5/applications/templateapplication/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Build an application from template
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../advanced/4.5/applications/templateanotherapplication/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Build another application from template
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_5" id="__nav_3_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Configuration
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Configuration
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../advanced/4.5/configure/overview/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../advanced/4.5/configure/updateconfiguration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Make changes in the abcdesktop configmap
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_5_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_5_3" id="__nav_3_5_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Authentication
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_3_5_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_5_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Authentication
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../advanced/4.5/authentication/overview/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../advanced/4.5/authentication/authexternal/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    External (OpenID)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_5_3_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_5_3_3" id="__nav_3_5_3_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Explicit (Directory service)
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="4" aria-labelledby="__nav_3_5_3_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_5_3_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Explicit (Directory service)
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../advanced/4.5/authentication/authexplicit-ldap/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    LDAP
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../advanced/4.5/authentication/authexplicit-activedirectory/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Active Directory
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../advanced/4.5/authentication/authmetaexplicit/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Meta Directory
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_5_3_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_5_3_4" id="__nav_3_5_3_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Implicit
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="4" aria-labelledby="__nav_3_5_3_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_5_3_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Implicit
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../advanced/4.5/authentication/authimplicit/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Anonymous
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../advanced/4.5/authentication/logmein/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Logmein SSL mutual authentication
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../advanced/4.5/authentication/authentification-rules/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Labels and rules
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_5_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_5_5" id="__nav_3_5_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Desktop
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_3_5_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_5_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Desktop
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../advanced/4.5/desktop/overview/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../advanced/4.5/desktop/executeclasses/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Resources
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../advanced/4.5/desktop/pod/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Pod
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../advanced/4.5/desktop/policies/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Policies
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_5_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_5_6" id="__nav_3_5_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Storage
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_3_5_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_5_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Storage
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../advanced/4.5/storage/overview/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../advanced/4.5/storage/nfs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    NFS
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../advanced/4.5/storage/hostpath/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    HostPath
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../advanced/4.5/storage/cache/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cached Home subdirectories
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../advanced/4.5/storage/sharedvolumes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Shared Volume
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../advanced/4.5/configure/garbagecollector/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Run the garbarge collector
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../advanced/4.5/configure/share_pod_GPU_access_to_ephemeral_container_with_abcdesktop/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Share GPU with ephemeral container
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../advanced/4.5/configure/welcome/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Welcome information
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../advanced/4.5/configure/customfrontend/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Customize frontend
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../advanced/4.5/configure/logging/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Logging
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_6" id="__nav_3_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Security
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Security
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_6_1" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_6_1" id="__nav_3_6_1_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Controllers
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_3_6_1_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_6_1">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Controllers
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../advanced/4.5/controllers/controllers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Configuration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_6_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_6_2" id="__nav_3_6_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Network Policy
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_3_6_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_6_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Network Policy
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../advanced/4.5/networkpolicy/netpol/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Netpol
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../advanced/4.5/networkpolicy/install/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Install
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../advanced/4.5/networkpolicy/uninstall/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Uninstall
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contribute
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Contribute
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../contribute/overview/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../contribute/authors/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Authors
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_3" id="__nav_4_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Services
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Services
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../contribute/4.5/services/keygenerator/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Keygenerator
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../contribute/4.5/services/mongo/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Mongo
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../contribute/4.5/services/console/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Console
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../contribute/4.5/services/pyos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Pyos
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../contribute/4.5/services/router/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Router
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../contribute/4.5/services/webmodules/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    WebModules
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_4" id="__nav_4_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    User Pod
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    User Pod
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../contribute/4.5/userpod/graphical/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Graphical
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../contribute/4.5/userpod/sound/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Sound
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../contribute/4.5/userpod/cups/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cups
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../contribute/4.5/userpod/filer/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Filer
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Use cases
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Use cases
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../overview/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../network-access-control-user-group/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Network Access Control by User Group
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../keycloak-ldap-integration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Keycloak LDAP Integration with Group Support
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../multus-user-pod/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Add multiple networks interfaces to user pods using VLANs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_5" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_5_5" id="__nav_5_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Deploy demo.gcp.abcdesktop.com service on GCP
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_5_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_5_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Deploy demo.gcp.abcdesktop.com service on GCP
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../overview/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../configure-kubernetes-cluster-gcp/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Create Kubernetes cluster on GCP to host demo platform
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Install demo platform on GCP cluster
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Install demo platform on GCP cluster
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#requirements" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Requirements
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#run-the-abcdesktop-install-script" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Run the abcdesktop install script
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#expose-your-service" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Expose your service
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#apply-network-policies" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Apply network policies
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#add-a-garbage-collector" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Add a garbage collector
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#add-a-persistenvolumeclaim-for-mongo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Add a PersistenVolumeClaim for mongo
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#add-external-providers" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Add external providers
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../automate-with-scripts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Automate deployment with bash scripts
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Solutions
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Solutions
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../solutions/kubernetes-vdi/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Kubernetes VDI
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../solutions/remote-browser-isolation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Remote Browser Isolation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../solutions/self-hosted-vdi/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Self-Hosted VDI
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../solutions/secure-web-browser/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    How abcdesktop.io protects you from browser fingerprinting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Compare
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Compare
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../compare/overview/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../compare/abcdesktop-vs-citrix/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    abcdesktop.io vs. Citrix
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../compare/abcdesktop-vs-guacamole/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    abcdesktop.io vs. Apache Guacamole
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../compare/abcdesktop-vs-kasm/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    abcdesktop.io vs. Kasm Workspaces
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8" >
+        
+          
+          <label class="md-nav__link" for="__nav_8" id="__nav_8_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    FAQ
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    FAQ
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../faq/faq/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    All questions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../faq/adopters/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Adopters
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../faq/release/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release notes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../faq/webbrowser/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Web Browser support
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../ebook/ebook-abcdesktop-en.pdf" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Ebook
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#requirements" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Requirements
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#run-the-abcdesktop-install-script" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Run the abcdesktop install script
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#expose-your-service" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Expose your service
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#apply-network-policies" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Apply network policies
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#add-a-garbage-collector" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Add a garbage collector
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#add-a-persistenvolumeclaim-for-mongo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Add a PersistenVolumeClaim for mongo
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#add-external-providers" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Add external providers
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+  <nav class="md-tags" >
+    
+      
+      
+      
+      
+        <span class="md-tag">GCP</span>
+      
+    
+      
+      
+      
+      
+        <span class="md-tag">demo</span>
+      
+    
+      
+      
+      
+      
+        <span class="md-tag">installation</span>
+      
+    
+      
+      
+      
+      
+        <span class="md-tag">use case</span>
+      
+    
+  </nav>
+
+
+  
+    <a href="https://github.com/abcdesktopio/docs/edit/main/opsdocs/docs/usecases/4.5/deploy-demo-gcp-abcdesktop-com/install-demo.md" title="Edit this page" class="md-content__button md-icon" rel="edit">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M10 20H6V4h7v5h5v3.1l2-2V8l-6-6H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h4zm10.2-7c.1 0 .3.1.4.2l1.3 1.3c.2.2.2.6 0 .8l-1 1-2.1-2.1 1-1c.1-.1.2-.2.4-.2m0 3.9L14.1 23H12v-2.1l6.1-6.1z"/></svg>
+    </a>
+  
+  
+
+
+<h1 id="install-demo-platform-on-gcp-cluster">Install demo platform on GCP cluster</h1>
+<h2 id="requirements">Requirements</h2>
+<ul>
+<li><code>kubectl</code> command line</li>
+<li>read the previous chapter <a href="../configure-kubernetes-cluster-gcp/">Create Kubernetes cluster on GCP to host demo platform</a></li>
+</ul>
+<h2 id="run-the-abcdesktop-install-script">Run the abcdesktop install script</h2>
+<p>Download and install the latest release using the following command.</p>
+<div class="highlight"><pre><span></span><code>curl -sL https://raw.githubusercontent.com/abcdesktopio/conf/main/kubernetes/install-4.5.sh | bash
+</code></pre></div>
+<p>For additional details about the installation process, refer to the <a href="https://www.abcdesktop.io/install/4.5/script/">Setup guide</a></p>
+<h2 id="expose-your-service">Expose your service</h2>
+<p>To make your abcdesktop instance publicly accessible, follow the steps described <a href="https://www.abcdesktop.io/cloudproviders/4.5/gcp/gcp-gke-ingress-controller/">here</a></p>
+<h2 id="apply-network-policies">Apply network policies</h2>
+<p>To strengthen security within your cluster, apply the abcdesktop network policies by running the following command.</p>
+<div class="highlight"><pre><span></span><code>kubectl apply -f https://raw.githubusercontent.com/abcdesktopio/conf/main/kubernetes/netpol-default-4.5.yaml -n abcdesktop
+</code></pre></div>
+<p>For detailed information about abcdesktop network policies, refer to the <a href="https://www.abcdesktop.io/advanced/4.5/networkpolicy/netpol/">network policy documentation</a></p>
+<h2 id="add-a-garbage-collector">Add a garbage collector</h2>
+<p>To prevent your cluster from reaching full capacity, configure a garbage collector to terminate idle desktop pods after 15 minutes.</p>
+<p>Follow the dedicated <a href="https://www.abcdesktop.io/advanced/4.5/configure/garbagecollector/">garbage collector configuration guide</a> for detailed setup instructions.</p>
+<h2 id="add-a-persistenvolumeclaim-for-mongo">Add a <code>PersistenVolumeClaim</code> for mongo</h2>
+<p>This configuration prevents the platform from losing all desktop application data if the MongoDB pod restarts.</p>
+<p>Update the MongoDB <code>StatefulSet</code> in the <code>abcdesktop.yaml</code> manifest to reference a <code>PersistentVolumeClaim</code>:</p>
+<div class="highlight"><pre><span></span><code><span class="err">apiVersio</span><span class="kc">n</span><span class="p">:</span><span class="w"> </span><span class="err">apps/v</span><span class="mi">1</span>
+<span class="err">ki</span><span class="kc">n</span><span class="err">d</span><span class="p">:</span><span class="w"> </span><span class="err">S</span><span class="kc">tateful</span><span class="err">Se</span><span class="kc">t</span>
+<span class="err">me</span><span class="kc">ta</span><span class="err">da</span><span class="kc">ta</span><span class="p">:</span>
+<span class="w">  </span><span class="kc">na</span><span class="err">me</span><span class="p">:</span><span class="w"> </span><span class="err">mo</span><span class="kc">n</span><span class="err">godb</span><span class="mi">-</span><span class="err">od</span>
+<span class="p">[</span><span class="err">........</span><span class="p">]</span>
+<span class="err">#</span><span class="w"> </span><span class="mi">---</span><span class="w"> </span><span class="err">No</span><span class="kc">n</span><span class="mi">-</span><span class="err">persis</span><span class="kc">tent</span><span class="w"> </span><span class="err">volume</span><span class="w"> </span><span class="kc">f</span><span class="err">or</span><span class="w"> </span><span class="err">Mo</span><span class="kc">n</span><span class="err">goDB</span><span class="w"> </span><span class="err">da</span><span class="kc">ta</span>
+<span class="w">    </span><span class="mi">-</span><span class="w"> </span><span class="kc">na</span><span class="err">me</span><span class="p">:</span><span class="w"> </span><span class="err">da</span><span class="kc">ta</span>
+<span class="w">    </span><span class="err">persis</span><span class="kc">tent</span><span class="err">VolumeClaim</span><span class="p">:</span>
+<span class="w">      </span><span class="err">claimName</span><span class="p">:</span><span class="w"> </span><span class="err">pvc</span><span class="mi">-</span><span class="err">mo</span><span class="kc">n</span><span class="err">go</span>
+</code></pre></div>
+<p>Create a <code>PersistentVolumeClaim</code> manifest named <code>pvc-mongo.yaml</code>:</p>
+<div class="highlight"><pre><span></span><code><span class="err">apiVersio</span><span class="kc">n</span><span class="p">:</span><span class="w"> </span><span class="err">v</span><span class="mi">1</span>
+<span class="err">ki</span><span class="kc">n</span><span class="err">d</span><span class="p">:</span><span class="w"> </span><span class="err">Persis</span><span class="kc">tent</span><span class="err">VolumeClaim</span>
+<span class="err">me</span><span class="kc">ta</span><span class="err">da</span><span class="kc">ta</span><span class="p">:</span>
+<span class="w">  </span><span class="kc">na</span><span class="err">me</span><span class="p">:</span><span class="w"> </span><span class="err">pvc</span><span class="mi">-</span><span class="err">mo</span><span class="kc">n</span><span class="err">go</span>
+<span class="err">spec</span><span class="p">:</span>
+<span class="w">  </span><span class="err">s</span><span class="kc">t</span><span class="err">orageClassName</span><span class="p">:</span><span class="w"> </span><span class="err">dy</span><span class="kc">na</span><span class="err">mic</span><span class="mi">-</span><span class="err">rwo</span>
+<span class="w">  </span><span class="err">accessModes</span><span class="p">:</span>
+<span class="w">    </span><span class="mi">-</span><span class="w"> </span><span class="err">ReadWri</span><span class="kc">te</span><span class="err">O</span><span class="kc">n</span><span class="err">ce</span>
+<span class="w">  </span><span class="err">resources</span><span class="p">:</span>
+<span class="w">    </span><span class="err">reques</span><span class="kc">ts</span><span class="p">:</span>
+<span class="w">      </span><span class="err">s</span><span class="kc">t</span><span class="err">orage</span><span class="p">:</span><span class="w"> </span><span class="mi">16</span><span class="err">Gi</span>
+</code></pre></div>
+<p>Apply the manifest to the cluster.</p>
+<div class="highlight"><pre><span></span><code>NAMESPACE=abcdesktop
+kubectl create -f pvc-mongo.yaml -n $NAMESPACE
+</code></pre></div>
+<h2 id="add-external-providers">Add external providers</h2>
+<p>To require users to authenticate with an external identity provider, remove the default LDAP and anonymous authentication methods.</p>
+<p>Edit the <code>od.config</code> file, locate the <code>AUTH SECTION</code>, and add external OAuth 2.0 providers. For additional information, refer to the documentation on <a href="https://www.abcdesktop.io/advanced/4.5/authentication/authexternal/">how to add external authentication providers to abcdesktop</a></p>
+<div class="highlight"><pre><span></span><code>authmanagers: {
+  'external': { ADD YOUR PROVIDERS HERE },
+   'metaexplicit': {},
+   'explicit': {},
+   'implicit': {} }
+</code></pre></div>
+<details class="note">
+<summary><code>od.config</code> example file</summary>
+<div class="highlight"><pre><span></span><code># od.config
+# abcdesktop Configuration File
+#
+# This file is a cherrypy config file
+# Global config is stored in the cherrypy.config dict
+# Syntax must be Python builtin ConfigParser
+#
+# To create your own config file :
+# update this file, then
+# run the kubectl create configmap command :
+#
+# to delete previous abcdesktop-config configmap
+# kubectl delete configmap abcdesktop-config -n abcdesktop
+#
+# to create a abcdesktop-config configmap
+# kubectl create configmap abcdesktop-config --from-file=od.config -n abcdesktop
+#
+# same commands in one line
+# kubectl create -n abcdesktop configmap abcdesktop-config --from-file=od.config -o yaml --dry-run=client | kubectl replace -n abcdesktop -f -
+#
+# to restart pyos 
+# quick and dirty
+# kubectl delete pods -l run=pyos-od -n abcdesktop
+# or rollout 
+# kubectl rollout restart deployment pyos-od -n abcdesktop
+#
+# to detect non-ASCII characters in file 
+# perl -ne 'if (/[^[:ascii:]]/) { print $. . ": " . $_ }' od.config
+#######
+
+
+# data 
+[global]
+
+# abcdesktop is the default namespace
+# pyos read the environment variable POD_NAMESPACE
+# in most case, you don't need to override the environment variable POD_NAMESPACE
+# namespace: 'abcdesktop'
+
+# DEFAULT HOST URL 
+# public host url of the service
+# change this with your URL or
+# set the external URL service if you use a reverse proxy
+# default_host_url : 'https://external.domain.org'
+default_host_url : 'http://localhost'
+# END OF DEFAULT HOST URL
+
+
+# THREAD_POOL
+# the default server.thread_pool is 10
+# increase this value to add more cherrypy threads
+# server.thread_pool: 16
+# END OF THREAD_POOL
+
+
+# WEBSOCKETROUTING
+# describe which url is returned by od.py to reach the WebSocket server 
+# the more secured value is default_host_url
+# websocketrouting: permit value are ['bridge', 'default_host_url', 'host','http_origin']
+# websocketrouting describe how the web browser can establish web socket to the user container
+#
+# the default websocketrouting value is http_origin
+# default_host_url :    the default_host_url value is used as the wss or ws connect
+# host :                use the hostname in the requested url
+# http_origin :         use the hostname set in the recievied http Header request
+#                       this is less secure than default_host_url
+#                       but it always works
+# bridge :              use if the user's container need to bridge the host's ethernet interface
+#                       bridge is only used if user container can bind a local network (level 2)
+#                       this value is experimental and is not yet avalaible
+websocketrouting: 'http_origin'
+# END OF WEBSOCKETROUTING
+
+
+# BIND_SECTION
+#
+# od.py need an ip address and tcp port to listen 
+# ip addr to listen is set by default to 0.0.0.0  
+# this option is only used if you run od.py without a docker container
+# this option is only used for developers
+# if you run abcdesktop.io in a container, 
+# the common usage, keep the default value to 0.0.0.0
+server.socket_host: '0.0.0.0' 
+# TCP PORT 
+# the default tcp port to listen is 8000
+# this tcp port is used by nginx to forward HTTP request to od.py
+# if you change the default TCP port value, you have to change it to the nginx config file
+server.socket_port: 8000
+#
+# END OF BIND_SECTION
+
+#
+# EXTERNAL IP ADDRESS SECTION
+# THIS IS NOT THE BINDING IP ADDR
+# server.geolocation_ipaddr is only used to locate the external ip of the service
+# server.geolocation_ipaddr is used by geoip and Active Directory site subnet queries
+# the default value is a dummy value '127.0.0.1'
+# change this value to help geoip to locate your service or for Active Directory site and subnet query 
+server.geolocation_ipaddr: '127.0.0.1'
+# END OF EXTERNAL IP ADDRESS SECTION
+
+# JWT SECTION #
+#
+# JWT Token for /API URL
+# exp : time in seconds, None for unlimited
+jwt_token_user : {
+'exp': 360,
+'jwtuserprivatekeyfile': '/config.usersigning/abcdesktop_jwt_user_signing_private_key.pem',
+'jwtuserpublickeyfile' : '/config.usersigning/abcdesktop_jwt_user_signing_public_key.pem' }
+#
+# JWT RSA SIGNING ANS PAYLOAD KEYS
+# od.py use two RSA keys to sign jwt and encrypt payload's jwt  
+# Use OpenSSL to generate the RSA Keys
+#
+# command to build rsa kay pairs for jwt payload 
+# 512 bits is a small value, change here if need
+# &gt;openssl genrsa  -out abcdesktop_jwt_desktop_payload_private_key.pem 512
+# &gt;openssl rsa     -in  abcdesktop_jwt_desktop_payload_private_key.pem -outform PEM -pubout -out  _abcdesktop_jwt_desktop_payload_public_key.pem
+# &gt;openssl rsa -pubin -in _abcdesktop_jwt_desktop_payload_public_key.pem -RSAPublicKey_out -out abcdesktop_jwt_desktop_payload_public_key.pem
+#
+# command build rsa kay pairs for jwt signing 
+# &gt;openssl genrsa -out abcdesktop_jwt_desktop_signing_private_key.pem 1024
+# &gt;openssl rsa     -in abcdesktop_jwt_desktop_signing_private_key.pem -outform PEM -pubout -out abcdesktop_jwt_desktop_signing_public_key.pem
+#
+# ! IMPORTANT 
+# ! the same key files are used by nginx 
+# ! you have to copy the key file to nginx container image
+#
+jwt_token_desktop : {
+'exp': 420,
+'jwtdesktopprivatekeyfile':     '/config.signing/abcdesktop_jwt_desktop_signing_private_key.pem',
+'jwtdesktoppublickeyfile' :     '/config.signing/abcdesktop_jwt_desktop_signing_public_key.pem',
+'payloaddesktoppublickeyfile' : '/config.payload/abcdesktop_jwt_desktop_payload_public_key.pem' }
+# END OF JWT SECTION #
+
+# CONTROLLERS SECTION #
+#
+controllers: { 'ManagerController': { 'apikey': [ 'demoabcdesktop' ], 'permitip': [ '161.105.208.3/32', '10.0.0.0/8', '172.16.0.0/12', '192.168.0.0/16', 'fd00::/8', '169.254.0.0/16', '127.0.0.0/8' ] },
+            'AccountingController': { 'apikey': [ 'demo' ], 'permitip': [  '10.0.0.0/8', '172.16.0.0/12', '192.168.0.0/16', 'fd00::/8', '169.254.0.0/16', '127.0.0.0/8' ] },
+            'StoreController':   { 'wrapped_key': {} },
+            'ComposerController' : { 'requestsallowed' : { 'getdesktopdescription': False } },
+            'DesktopController' :  { 'requestsallowed' : { 'dns': False }, 'permitip': [  '10.0.0.0/8', '172.16.0.0/12', '192.168.0.0/16', 'fd00::/8', '169.254.0.0/16', '127.0.0.0/8' ] } } 
+# END OF CONTROLLERS SECTION #
+
+### AUTH SECTION ###
+# Complete AUTH Sample dictionnary
+# The authmanagers is defined as a dictionnary object :
+#
+#
+# authmanagers: {
+#  'external': { },
+#  'explicit': { },
+#  'implicit': { }
+# }
+# The od.config defines 3 kinds of entries in the authmanagers object :
+# external: use for OAuth 2.0 Authentification
+# explicit: use for LDAP, LDAPS and ActiveDirectory Authentification
+# implicit: use for Anonymous Authentification
+#
+# external: use for OAuth 2.0 Authentification
+# 'external': {
+#    'providers': {
+#      'google': { 
+#        'displayname': 'Google', 
+#    'textcolor': '#000000',
+#    'backgroundcolor': '#FFFFFF',
+#    'icon': 'img/auth/google_icon.svg',
+#        'enabled': True,
+#        'client_id': 'YYYYYY', 
+#        'client_secret': 'XXXXXX',
+#        'scope': 'https://www.googleapis.com/auth/userinfo.email',
+#        'dialog_url': 'https://accounts.google.com/o/oauth2/v2/auth?client_id={client_id}&amp;redirect_uri={callback_url}&amp;response_type=code&amp;scope={scope}',
+#        'auth_url': 'https://oauth2.googleapis.com/token?code={code}&amp;grant_type=authorization_code&amp;redirect_uri={callback_url}&amp;scope={scope}&amp;client_id={client_id}&amp;client_secret={client_secret}',
+#        'userinfo_url': 'https://openidconnect.googleapis.com/v1/userinfo?access_token={access_token}',
+#        'callback_url': 'https://FQDN/API/auth/oauth?manager={manager.name}&amp;provider={name}'
+#      }
+#    }
+#
+# explicit: use for LDAP, LDAPS and ActiveDirectory Authentification
+#
+# 'explicit': {
+#    'show_domains': True,
+#    'providers': {
+#      'LDAP': { 
+#        'config_ref': 'ldapconfig', 
+#        'enabled': True
+#       }
+# }}
+# ldapconfig : { 'planet': {    
+#                        'default'       : True, 
+#                        'ldap_timeout'  : 15,
+#                        'ldap_protocol' : 'ldap',
+#                        'ldap_basedn'   : 'ou=people,dc=planetexpress,dc=com',
+#                        'servers'       : [ '192.168.1.69' ],
+#                        'secure'        : False
+# }}
+#
+# explicit with ActiveDirectory Authentification
+# 'explicit': {
+#    'show_domains': True,
+#    'providers': {
+#      'AD': { 
+#        'config_ref': 'adconfig', 
+#        'enabled': True
+#       }
+# }
+# adconfig : { 'AD': {  'default'       : True, 
+#                       'ldap_timeout'  : 15,
+#                       'ldap_protocol' : 'ldap',
+#                       'ldap_basedn'   : 'DC=ad,DC=domain,DC=local',
+#                       'ldap_fqdn'     : '_ldap._tcp.ad.domain.local',
+#                       'domain'        : 'AD',
+#                       'domain_fqdn': 'AD.DOMAIN.LOCAL',
+#                       'servers'    : [ '192.168.7.12' ],
+#                       'kerberos_realm': 'AD.DOMAIN.LOCAL',
+#                       'query_dcs' : False
+#     }
+# }
+#
+# implicit: use for Anonymous Authentification
+# 'implicit': {
+#    'providers': {
+#      'anonymous': {
+#        'displayname': 'Anonymous',
+#        'caption': 'Have a look !',
+#        'userid': 'anonymous',
+#        'username': 'Anonymous'
+#      }     
+#    }
+# }
+authmanagers: {
+'external': {
+    'providers': {
+        'google': { 
+            'icon': 'img/auth/google_icon.svg',
+            'displayname': 'Google', 
+            'textcolor': '#000000',
+            'backgroundcolor': '#FFFFFF',
+            'enabled': True,
+            'client_id': 'XXXXXXXXXXXX', 
+            'client_secret': 'YYYYYYYYYYY',
+            'userinfo_auth': True,
+            'scope': [ 'https://www.googleapis.com/auth/userinfo.email',  'openid' ],
+            'userinfo_url': 'https://www.googleapis.com/oauth2/v1/userinfo',
+            'redirect_uri_prefix' : 'https://demo.gcp.abcdesktop.com/API/auth/oauth',
+            'redirect_uri_querystring': 'manager=external&amp;provider=google',
+            'authorization_base_url': 'https://accounts.google.com/o/oauth2/v2/auth',
+            'token_url': 'https://oauth2.googleapis.com/token'
+        },
+    'orange': {       
+            'displayname': 'Orange', 
+            'icon': 'img/auth/orange_icon.svg',
+            'textcolor': '#000000',
+            'backgroundcolor': '#FFFFFF',
+            'enabled': True,
+            'basic_auth': True,
+            'userinfo_auth': True,
+            'scope' : [ 'openid', 'form_filling' ],
+            'client_id': 'XXXXXXXXXXXX',
+            'client_secret': 'YYYYYYYYYYY',
+            'redirect_uri_prefix' : 'https://demo.gcp.abcdesktop.com/API/auth/oauth',
+            'redirect_uri_querystring': 'manager=external&amp;provider=orange',
+            'authorization_base_url': 'https://api.orange.com/openidconnect/fr/v1/authorize',
+            'token_url': 'https://api.orange.com/openidconnect/fr/v1/token', 
+            'userinfo_url': 'https://api.orange.com/formfilling/fr/v1/userinfo'
+        },
+    'github': {
+            'icon': 'img/auth/github_icon.svg',
+            'textcolor': '#000000',
+            'backgroundcolor': '#FFFFFF',
+            'displayname': 'Github',
+            'enabled': True,
+            'basic_auth': True,
+            'userinfo_auth': True,
+            'scope' : [ 'read:user' ], 
+            'client_id': 'XXXXXXXXXXXX',
+            'client_secret': 'YYYYYYYYYYY',
+            'redirect_uri_prefix' : 'https://demo.gcp.abcdesktop.com/API/auth/oauth',
+            'redirect_uri_querystring': 'manager=external&amp;provider=github',
+            'authorization_base_url': 'https://github.com/login/oauth/authorize',
+            'token_url': 'https://github.com/login/oauth/access_token',
+            'userinfo_url': 'https://api.github.com/user',
+        },
+    'linkedin': {
+            'displayname': 'LinkedIn',
+            'textcolor': 'white',
+            'backgroundcolor': '#527edb',
+            'icon': 'img/auth/linkedin.svg',
+            'enabled': True,
+            'userinfo_auth': True,
+            'include_client_id': True,
+            'scope': ['openid', 'profile', 'email'],
+            'client_id': 'XXXXXXXXXXXX',
+            'client_secret': 'YYYYYYYYYYY',
+            'redirect_uri_prefix': 'https://demo.gcp.abcdesktop.com/API/auth/oauth',
+            'redirect_uri_querystring': 'manager=external&amp;provider=linkedin',
+            'authorization_base_url': 'https://www.linkedin.com/oauth/v2/authorization',
+            'token_url': 'https://www.linkedin.com/oauth/v2/accessToken',
+            'userinfo_url': 'https://api.linkedin.com/v2/userinfo'
+        },
+        'discord': {
+            'displayname': 'Discord',
+            'textcolor': 'white',
+            'backgroundcolor': '#6e17e7',
+            'icon': 'img/auth/discord.svg',
+            'enabled': True,
+            'userinfo_auth': True,
+            'scope': ['identify'],
+            'client_id': 'XXXXXXXXXXXX',
+            'client_secret': 'YYYYYYYYYYY',
+            'redirect_uri_prefix': 'https://demo.gcp.abcdesktop.com/API/auth/oauth',
+            'redirect_uri_querystring': 'manager=external&amp;provider=discord',
+            'authorization_base_url': 'https://discord.com/oauth2/authorize',
+            'token_url': 'https://discord.com/api/oauth2/token',
+            'userinfo_url': 'https://discord.com/api/users/@me'
+        }
+    }
+},
+'metaexplicit': {},
+'explicit': {},
+'implicit': {} }
+#
+#'spotify': {
+#            'displayname': 'Spotify',
+#            'textcolor': 'black',
+#            'backgroundcolor': '#32c832',
+#            'icon': 'img/auth/spotify.svg',
+#            'enabled': True,
+#            'userinfo_auth': True,
+#            'scope': ['user-read-email'],
+#            'client_id': 'XXXXXXXXXXXX',
+#            'client_secret': 'YYYYYYYYYYY',
+#            'redirect_uri_prefix': 'https://demo.gcp.abcdesktop.com/API/auth/oauth',
+#            'redirect_uri_querystring': 'manager=external&amp;provider=spotify',
+#            'authorization_base_url': 'https://accounts.spotify.com/authorize',
+#            'token_url': 'https://accounts.spotify.com/api/token',
+#            'userinfo_url': 'https://api.spotify.com/v1/me'
+#
+#  'metaexplicit': {}, 
+#  'explicit': {
+#    'show_domains': True,
+#    'providers'   : { 
+#   'planet': { 
+#       'config_ref': 'ldapconfig',  
+#       'enabled': True } 
+#   }
+#  },
+#  'implicit': {
+#    'providers'   : {
+#        'anonymous': {
+#          'displayname': 'Anonymous',
+#          'textcolor': 'black',
+#          'backgroundcolor': '#FFFFFF',
+#          'icon': 'img/auth/anonymous_icon.svg',
+#          'caption': 'Have a look !',
+#          'userid': 'anonymous',
+#          'username': 'Anonymous',
+#          'policies': { 
+#            'acl'   : { 'permit': [ 'all' ] },
+#            'rules' : { 
+#              'rule-net-home': {  
+#                'conditions' : [ { 'network': '10.0.0.0/8', 'expected' : True } ],
+#                'expected'   : True,
+#                'label'      : 'tennetwork'
+#              }
+#            }
+#          }
+#        }
+#  } } }
+# Note serviceaccount is optional
+#ldapconfig : {
+#        'planet': {
+#               'default'       : True,
+#                'ldap_timeout'  : 15,
+#                'ldap_protocol' : 'ldap',
+#                'ldap_basedn'   : 'ou=people,dc=planetexpress,dc=com',
+#                'servers'       : [ 'openldap' ],
+#                'secure'        : False,
+#                'serviceaccount': { 'login': 'cn=admin,dc=planetexpress,dc=com', 'password': 'GoodNewsEveryone' },
+#                'policies': {
+#                        'acls': None,
+#                        'rules' : {
+#               'rule-dummy' : {
+#                   'conditions' : [ {'boolean':True, 'expected':True } ],
+#                                        'expected' : True,
+#                                        'label':'labeltrue'
+#               },
+#                                'rule-ship': {
+#                                        'conditions' : [ { 'memberOf': 'cn=ship_crew,ou=people,dc=planetexpress,dc=com',   'expected' : True  } ],
+#                                        'expected' : True,
+#                                        'label':'shipcrew'
+#                                },
+#                                'rule-test': {
+#                                        'conditions' : [ { 'memberOf': 'cn=admin_staff,ou=people,dc=planetexpress,dc=com', 'expected' : True  } ],
+#                                        'expected' : True,
+#                                        'label': 'adminstaff'
+#                                }
+#                        }
+#                } } }
+
+# For external provider only 
+# OAuthLib params
+# source https://oauthlib.readthedocs.io/en/latest/oauth2/security.html
+#
+# OAuthLib will raise an InsecureTransportError if you attempt to use OAuth2 over HTTP, rather than HTTPS. 
+# Setting this environment variable will prevent this error from being raised. 
+# This is mostly useful for local testing, or automated tests.
+# If you set the OAUTHLIB_INSECURE_TRANSPORT environment variable, it will not check for secure HTTPS, 
+# and allow the OAuth dance to continue whether or not it is secure. 
+# Disabling this check is intended only for development, not for production 
+# in production, you must configure secure HTTPS to make sure communication happen securely.
+OAUTHLIB_INSECURE_TRANSPORT: True
+#
+# Prevent "Scope has changed" warning 
+# requests_oauthlib library this generates a Warning, rather than an Exception
+# If a user only approved read only scope but the code is now using different scope.
+# when a scope mismatch occurs, user must be prompted to reauthorize via oauth.
+# Fix request user authorization from a Microsoft account
+# you can (and probably should) set OAUTHLIB_RELAX_TOKEN_SCOPE when running in production.
+OAUTHLIB_RELAX_TOKEN_SCOPE: True
+
+# END OF AUTH SECTION
+
+
+
+### FAIL2BAN SECTION ###
+#
+fail2ban : {      'enable' : False,
+                'banexpireafterseconds': 600,
+                'failsbeforeban' : 5,
+                'protectednetworks' :  ['192.168.1.0/24'] }
+# END OF FAIL2BAN SECTION
+
+### LOGMEIN PRELOGON SECTION ###
+#
+auth.logmein : {  'enable' : False,
+                'network_list' : ['0.0.0.0/0'],
+                'permit_querystring' : True,
+                'http_attribut' : 'ABCDESKTOPUSERCERT' }
+
+auth.prelogin : { 'enable' : False,
+                'url' : 'https://FQHN/index.session.mustache.html',
+                'network_list' : ['0.0.0.0/0'],
+                'http_attribut ' : 'abcuserid',
+                'http_attribut_to_force_auth_prelogin':  'MUST_USE_PRELOGIN' }
+# END OF LOGMEIN PRELOGON SECTION
+
+
+
+# MEMCACHE SECTION
+# memcache server
+# describe how od.py can reach the memcached server
+# memcacheserver is the name (FQDN) of the memcached server
+# memcacheserver default value is None
+# memcacheserver SHOULD BE SET TO None
+# od.py build the default :
+#       in standalone mode the build value is 'memcached'
+#       in kubernetes mode the build value is 'memcached.abcdesktop.svc.cluster.local'
+# change it if you need or if you have to run od.py in developer env
+# memcacheserver: 'localhost'
+# memcacheserver: 'memcached'
+# memcacheserver: 'memcached.abcdesktop.svc.cluster.local'
+#
+#
+# memcachedport is the tcp port of the memcached server
+# the default value is 11211
+# memcachedport: 11211
+# END OF MEMCACHE SECTION
+
+# MONGO SECTION
+# mongodb url
+# describe how od.py can reach the mongodb server
+# mongodburi is the URI name of the mongodb server
+# the same var name mongodbserver support connection string URI format 
+# read https://docs.mongodb.com/manual/reference/connection-string/#mongodb-uri 
+# the format is:
+# mongodb://[username:password@]host1[:port1][,...hostN[:portN]][/[defaultauthdb][?options]]
+# mongodburl SHOULD BE SET TO None
+# od.py build the default :
+#     in standalone mode the build value is 'mongodb://mongodb:27017'
+#     in kubernetes mode the build value is 'mongodb://mongodb.abcdesktop.svc.cluster.local:27017'
+# change it if you need or if you have to run od.py in developer env 
+# mongodburl: None
+# mongodburl: 'mongodb://localhost:27017'
+# mongodburl: 'mongodb://pyos:Az4MeYWUjZDg4Zjhk@mongodb.abcdesktop.svc.cluster.local:32017'
+# mongodburl: 'mongodb://mongodb.abcdesktop.svc.cluster.local:32017'
+# END OF MONGO SECTION
+
+
+# LANGUAGE SECTION
+# list of default supported language on oc.user images
+# this option is used for filter request.headers.get('Accept-Language') 
+# user container image MUST have the supported language packages installed
+# else the default fallback language is en_US 
+# by default abcdesktop oc.user image embeded languages support [ 'German', 'English', 'French' ]
+# de_* - German - GERMANY (DE) (de_DE)
+# en_* - English - UNITED KINGDOM (GB) (en_GB) - UNITED STATES OF AMERICA (US) (en_US)
+# fr_* - French - FRANCE (FR) (fr_FR)
+# to add new supported languages update oc.user's Dockerfile commands 
+# repository https://github.com/abcdesktopio/oc.user
+#
+# RUN apt-get update &amp;&amp; \
+#     apt-get install -y --no-install-recommends locales language-pack-en language-pack-fr language-pack-de &amp;&amp; \
+#     locale-gen &amp;&amp; apt-get clean &amp;&amp; rm -rf /var/lib/apt/lists/*
+# 
+# 
+language : [  'de_AT', 'de_BE', 'de_CH', 'de_DE', 'de_LI', 'de_LU', 'en_AG', 'en_AU', 'en_BW', 'en_CA', 'en_DK', 'en_GB', 'en_HK', 'en_IE', 'en_IN', 'en_NG', 'en_NZ', 'en_PH', 'en_SG', 'en_US', 'en_ZA', 'en_ZM', 'en_ZW',  'fr_BE', 'fr_CA', 'fr_CH', 'fr_FR', 'fr_LU' ]
+# END OF LANGUAGE SECTION
+
+
+# WebRTC configuration 
+# webrtc.rtc_constraints
+# webrtc.rtc_constraints: { 'video': False, 'audio': True }
+# For both video and audio, its value is either a boolean or an object. 
+# define if 'audio' should be send using the user's microphone, the default value is True 
+# keep in mind that a user can refuse local microphone access
+# define if 'video' should be send using the user's webcam, the default value is False 
+# keep in mind that a user can refuse local camera access
+#
+# This value is used by navigator.mediaDevices.getUserMedia(rtc_constraints)
+# https://developer.mozilla.org/en-US/docs/Web/API/MediaDevices/getUserMedia
+#
+webrtc.rtc_constraints: { 'video': False, 'audio': True }
+
+# END OF WebRTC SECTION
+
+# K8S TIMEOUT 
+# Kubernetes timeout
+# default timeout to bound a persistentVolumeClaim
+K8S_BOUND_PVC_TIMEOUT_SECONDS: 60
+K8S_BOUND_PVC_MAX_EVENT: 5
+# default timeout to create a pod
+# include time to pull users images
+# this can take a while to pull all pod's user images
+# 300 = 5 * 60
+K8S_CREATE_POD_TIMEOUT_SECONDS: 300
+# default timeout to create an ephemeral container
+# include time to pull image
+K8S_CREATE_EPHEMERALCONTAINER_TIMEOUT_SECONDS: 120
+# END OF K8S TIMEOUT
+
+
+
+
+#
+# THIS IS WHERE THE RESOURCES ARE ACTUALLY DEFINED FOR THE POD DESKTOP.
+# Application execute class defined
+# You can add kubernetes values to this dict, values are copy to the pod's spec 
+executeclasses : {
+'default':{
+    'nodeSelector':None,
+    'description': 'default: up to 4 CPU cores and 8Gi',
+    'runtimeClassName': None,
+    'resources':{
+    'requests':{'memory':"4Gi",'cpu':"1000m"},
+    'limits':  {'memory':"8Gi",'cpu':"4000m"}
+    },
+    'containers': {
+    'graphical': { 'resources': { 'requests':{'memory':"256Mi",'cpu':"200m"}, 'limits':  {'memory':"4Gi",   'cpu':"1000m" }} },
+    'sound':     { 'resources': { 'requests':{'memory':"64Mi",'cpu':"200m"},  'limits':  {'memory':"256Mi", 'cpu':"400m"  }} },
+    'filer':     { 'resources': { 'requests':{'memory':"64Mi",'cpu':"200m"},  'limits':  {'memory':"256Mi", 'cpu':"300m"  }} },
+    'printer':   { 'resources': { 'requests':{'memory':"64Mi", 'cpu':"200m"}, 'limits':  {'memory':"256Mi", 'cpu':"300m"  }} }
+    }
+},
+'bronze':{
+    'nodeSelector':None,
+    'runtimeClassName': None,
+    'description': 'bronze: up to 2 CPU cores and 8Gi',
+    'resources':{
+    'requests':{'memory':"576Mi",'cpu':"220m"},
+    'limits':  {'memory':"8Gi",'cpu':"2000m"}
+    }
+},
+'silver':{
+    'nodeSelector': None,
+    'description': 'silver: 4 CPU cores and 32Gi RAM',
+    'runtimeClassName': None,
+    'resources':{
+    'requests':{'memory':"2Gi",'cpu':"2000m"}, 
+    'limits':{'memory':"32Gi",'cpu':"4000m"}
+    }
+},
+'gold':{
+    # to give a gpu to graphical container, add 'containers' entry
+    'containers' : { 'graphical': { 'resources': { 'limits': { 'nvidia.com/gpu':'1' } } } },
+    'nodeSelector':{'nvidia.com/gpu.present': 'true'},
+    'description': 'gold: 4 CPU cores, 32Gi RAM and 1 GPU',
+    'runtimeClassName': 'nvidia',
+    'resources':{
+    'requests':{'memory':"2Gi",'cpu':"4000m"}, 
+    'limits':  {'memory':"32Gi",'cpu':"4000m"}
+    }
+},
+'platinum':{
+    # to give a gpu to graphical container, add 'containers' entry
+    'containers' : { 'graphical': { 'resources': { 'limits': { 'nvidia.com/gpu':'1' } } } },
+    # nodeselector optional 
+    'nodeSelector':{'nvidia.com/gpu.present': 'true'},
+    # this appears only on web interface
+    'description': 'platinum: 8 CPU cores, 128G RAM and 1 GPU',
+    'runtimeClassName': 'nvidia',
+    'resources':{
+    'requests':{'memory':"4Gi",'cpu':"4000m"},
+    'limits':{'memory':"128Gi",'cpu':"8000m"} } } }
+
+# features_permissions
+# read executeclasses and permit a user to set a dedicated class name as desktop features
+# 'read' features_permissions is exposed to the frontend
+# 'submit' features_permissions can be set to create a desktop
+# uncomment this section to allow frontweb resources user's choice 
+# desktop.features_permissions : [ 'read', 'submit' ]
+
+# choose theme
+# desktop.theme: [ 'auto', 'linux', 'macosx', 'windows' ]
+# if 'auto' read the http header User-Agent to set the theme value
+# if None use default value from bash script, no change  
+desktop.theme: 'auto'
+
+# define the pulseaudiosocketpath
+# become the env var PULSE_SERVER
+desktop.pulseaudiosocketpath: '/tmp/.pulse.sock'
+
+
+desktop.pod : { 
+# default spec for all containers
+# can be overwritten on dedicated container spec
+# value inside mustrache like {{ uidNumber }} is replaced by context run value
+# for example {{ uidNumber }} is the uid number define in ldap server 
+'spec' : {
+    'shareProcessNamespace': False,
+    'shareProcessMemory': True,
+    'securityContext': {
+    'supplementalGroups': [ '{{ supplementalGroups }}' ],
+    'runAsUser': '{{ uidNumber }}',
+    'runAsGroup': '{{ gidNumber }}'
+    },
+    'tolerations': []
+},
+'default_volumes': {
+    'shm': { 'name': 'shm', 'emptyDir': { 'medium': 'Memory', 'sizeLimit': '2Gi' } },
+    'run': { 'name': 'run', 'emptyDir': { 'medium': 'Memory', 'sizeLimit': '1Mi'    } },
+    'tmp': { 'name': 'tmp', 'emptyDir': { 'medium': 'Memory', 'sizeLimit': '8Gi'   } },
+    'log': { 'name': 'log', 'emptyDir': { 'medium': 'Memory', 'sizeLimit': '8Gi'   } },
+    'rundbus': { 'name': 'rundbus',  'emptyDir': { 'medium': 'Memory', 'sizeLimit': '8Mi' } },
+    'runuser': { 'name': 'runuser',  'emptyDir': { 'medium': 'Memory', 'sizeLimit': '8Mi' } },
+    'x11socket': { 'name': 'x11socket',  'emptyDir': { 'medium': 'Memory', 'sizeLimit': '1Ki' } },
+    'sudoers': { 'name': 'sudoers',  'emptyDir': { 'medium': 'Memory', 'sizeLimit': '1Mi' } }
+},
+'default_volumes_mount': {
+    'shm': { 'name': 'shm', 'mountPath' : '/dev/shm' },
+    'run': { 'name': 'run',  'mountPath': '/var/run/desktop' },
+    'tmp': { 'name': 'tmp',  'mountPath': '/tmp' },
+    'log': { 'name': 'log',  'mountPath': '/var/log/desktop' },
+    'rundbus': { 'name': 'rundbus',  'mountPath': '/var/run/dbus' },
+    'runuser': { 'name': 'runuser',  'mountPath': '/run/user/' },
+    'x11socket': { 'name': 'x11socket',  'mountPath': '/tmp/.X11-unix' },
+    'sudoers': { 'name': 'sudoers', 'mountPath': '/etc/sudoers.d' }
+},
+# graphical is the main abcdesktop container 
+# include x11 service 
+'graphical' : {
+    'image': { 'default': 'ghcr.io/abcdesktopio/oc.user.ubuntu.sudo.24.04:4.5' },
+    'volumes': [ 'sudoers', 'x11socket', 'tmp', 'run', 'log', 'rundbus', 'runuser', 'shm' ],
+    'imagePullPolicy': 'IfNotPresent',
+    'enable': True,
+    'acl': { 'permit': [ 'all' ] },
+    'waitportbin' : '/composer/node/wait-port/node_modules/.bin/wait-port',
+    'securityContext': {
+    'readOnlyRootFilesystem': False, 
+    'allowPrivilegeEscalation': True,
+    'supplementalGroups': [ '{{ supplementalGroups }}' ],
+    'runAsUser': '{{ uidNumber }}',
+    'runAsGroup': '{{ gidNumber }}',
+    'runAsNonRoot': True 
+    },
+    'tcpport': 6081,
+    'secrets_requirement' : [ 'abcdesktop/vnc', 'abcdesktop/kerberos'],
+    'waitfor_services' : [ 'xserver', 'novnc', 'spawner-service', 'plasmashell' ],
+    'waitfor_processes' : [ 'kwin_x11', 'plasmashell' ], 
+    'waitfor_listeningservices': [ 'graphical', 'spawner' ]
+},
+# spawner core service to configure desktop
+# run inside graphical container  
+'spawner' : { 
+    'enable': True,
+    'tcpport': 29786,
+    'waitportbin' : '/composer/node/wait-port/node_modules/.bin/wait-port',
+    'acl': { 'permit': [ 'all' ] } 
+},
+# broadcast core service for notification
+# run inside graphical container  
+'broadcast' : { 
+    'enable': True,
+    'tcpport': 29784,
+    'acl': { 'permit': [ 'all' ] } 
+},
+# webshell is no a container, just a service 
+# run inside graphical container  
+# usefull to debug application and troubleshooting
+'webshell' : { 
+    'enable': True,
+    'tcpport': 29781,
+    'acl': { 'permit': [ 'all' ] } 
+},
+# container printer
+# printer is a cupsd service 
+'printer' : { 
+    'volumes': [ 'tmp' ],
+    'image': 'ghcr.io/abcdesktopio/oc.cupsd:4.5',
+    'imagePullPolicy': 'IfNotPresent',
+    'enable': False,
+    'tcpport': 681,
+    'securityContext': { 'runAsUser': 0, 'runAsGroup': 0 },
+    'acl': { 'permit': [ 'all' ] } 
+},
+# allow to download file in the printer queue
+# use to print file from the web browser
+# printerfile is no a container, just a service 
+'printerfile' : { 
+    'enable': True,
+    'tcpport': 29782,
+    'acl': { 'permit': [ 'all' ] } 
+},
+# container filer
+# filer provide upload and download files features
+'filer' : { 
+    'volumes': [ 'tmp', 'home', 'log' ],
+    'image': 'ghcr.io/abcdesktopio/oc.filer:4.5',
+    'imagePullPolicy':  'IfNotPresent',
+    'enable': True,
+    'tcpport': 29783,
+    'acl': { 'permit': [ 'all' ] }
+},
+# container sound
+# sound is a pulseaudio service instance
+'sound': { 
+    'volumes': [ 'tmp', 'home', 'log', 'shm' ],
+    'image': 'ghcr.io/abcdesktopio/oc.pulseaudio:4.5',
+    'imagePullPolicy': 'IfNotPresent',
+    'enable': True,
+    'tcpport': 29788,
+    'acl':  { 'permit': [ 'all' ] }
+},
+# container init
+# a simple busybox to chowner and chmod of homedir
+# by defaul homedir belongs to root
+# replace  
+# 'command':  [ 'sh', '-c', 'chmod 750 ~ &amp;&amp; chown {{ uidNumber }}:{{ gidNumber }} ~' ] 
+# if you disable sudo command into to your user pods, and remove 'sudoers' volume
+#
+'init': { 
+    'volumes': [ 'sudoers', 'tmp', 'home' ],
+    'image': 'busybox',
+    'enable': True,
+    'imagePullPolicy': 'IfNotPresent',
+    'securityContext': { 'runAsUser': 0 },
+    'acl':  { 'permit': [ 'all' ] },
+    'command':  [ 
+    'sh', 
+    '-c',
+    'echo "$LOGNAME ALL=(ALL:ALL) ALL" &gt; /etc/sudoers.d/$LOGNAME &amp;&amp; \
+    chmod 440 /etc/sudoers.d/* &amp;&amp; \
+    chown 0:0 /etc/sudoers.d/* &amp;&amp; \
+    chmod 755 /etc/sudoers.d &amp;&amp; \ 
+    chown 0:0 /etc/sudoers.d &amp;&amp; \
+    chmod 750 ~ &amp;&amp; \
+    chown {{ uidNumber }}:{{ gidNumber }} ~' ] 
+},
+#
+# application can run as ephemeral_container or as pod_application
+# - ephemeral_container is linked to graphical_container
+# - pod_application run as pod
+#
+'ephemeral_container': {
+    'enable': True,
+    'imagePullPolicy': 'IfNotPresent',
+    'volumes': [ 'sudoers', 'x11socket', 'tmp', 'run', 'log', 'rundbus', 'runuser', 'shm' ],
+    'acl':  { 'permit': [ 'all' ] },
+    'securityContext': { 
+        'supplementalGroups': [ '{{ supplementalGroups }}' ],
+        'readOnlyRootFilesystem': False, 
+        'allowPrivilegeEscalation': True, 
+        'runAsUser':'{{ uidNumber }}',
+        'runAsGroup':'{{ gidNumber }}'
+    }
+},
+'pod_application' : {
+    'enable': True,
+    'imagePullPolicy': 'IfNotPresent',
+    'volumes': [ 'sudoers', 'tmp', 'run', 'log', 'rundbus', 'runuser' ],
+    # 'imagePullSecrets': [ { 'name': name_of_secret } ]
+    'securityContext': {
+        'supplementalGroups': [ '{{ supplementalGroups }}' ] ,
+        'readOnlyRootFilesystem': False,
+        'allowPrivilegeEscalation': True,
+        'runAsUser':'{{ uidNumber }}',
+        'runAsGroup':'{{ gidNumber }}'
+    },
+    'tolerations': [],
+    'acl': {'permit':['all'] } } }
+
+desktop.policies: { 'rules': { } }
+
+#
+# desktop.homedirectorytype define how to create user's homedirectory 
+#
+# if desktop.homedirectorytype is set to None, the homedirectory volume is an empty dir 
+# { 'name': volume_home_name, 'emptyDir': {} }
+#
+# if desktop.homedirectorytype is set to 'hostPath', the homedirectory volume is a hostpath 
+# and read the desktop.hostPathRoot value
+# { name':volume_home_name, 'hostPath': { 'path': desktop.hostPathRoot + '/' + subpath_name, 'type':'DirectoryOrCreate' }  }
+#
+# if desktop.homedirectorytype is set to 'persistentVolumeClaim', the homedirectory volume is a 'persistentVolumeClaim' 
+# and read the desktop.persistentvolumeclaim value
+# read https://www.abcdesktopio.io/3.1/config/persistentvolumes/ to get more informations about pv and pvc 
+#
+# values can be :
+# desktop.homedirectorytype: None  # use a empty dir 
+# desktop.homedirectorytype: 'persistentVolumeClaim' 
+# desktop.homedirectorytype: 'hostPath'
+desktop.homedirectorytype: None  # use a empty dir 
+
+
+#
+# desktop.hostPathRoot set the hostPath root directory
+# desktop.hostPathRoot is read only if desktop.homedirectorytype: 'hostPath'
+# the user's home directory is located in host '/tmp' directory
+# desktop.hostPathRoot: '/tmp'
+
+#
+# for desktop.homedirectorytype: 'persistentVolumeClaim'
+# if desktop.homedirectorytype is set to persistentVolumeClaim
+# replace mystorageclass by your own storageClassName
+# 
+# desktop.homedirectorytype: 'persistentVolumeClaim'
+# 
+# desktop.persistentvolume: {
+#            'metadata': { 'name': '{{ provider }}-{{ userid }}-{{ uuid }}' },
+#            'spec': {
+#            'storageClassName': 'nfs-csi',
+#            'mountOptions': [
+#              'nfsvers=3'
+#            ],
+#            'capacity': {
+#              'storage': '10Gi'
+#            },
+#            'accessModes': [ 'ReadWriteOnce' ],
+#            'csi': {
+#              'driver': 'nfs.csi.k8s.io',
+#              'readOnly': False,
+#              'volumeHandle': '192.168.7.101#volume1#homedir#{{ userid }}',
+#              'volumeAttributes': {
+#                  'server': '192.168.7.101',
+#                  'share': '/volume1/homedir/{{ userid }}'
+#              } } } }
+# desktop.persistentvolumeclaim: {
+#            'metadata': {
+#                'name': '{{ provider }}-{{ userid }}-{{ uuid }}',
+#            },
+#            'spec': {
+#              'volumeName': '{{ provider }}-{{ userid }}-{{ uuid }}',
+#              'storageClassName': 'nfs-csi',
+#              'resources': { 
+#                'requests': { 
+#                  'storage': '1Gi'
+#                } 
+#            },
+#            'accessModes': [ 'ReadWriteOnce' ] } }
+#
+
+#
+# only if you need to append a path to mounthomevolume
+# the defaut value is ''
+# it can be appendpathtomounthomevolume: '..'
+# the path is always normalized 
+# source code
+# user_homedirectory = os.path.join( self.get_user_homedirectory(authinfo, userinfo), oc.od.settings.desktop.get('appendpathtomounthomevolume','') )
+# user_homedirectory = os.path.normpath( user_homedirectory )
+desktop.appendpathtomounthomevolume: ''
+#
+
+
+#
+# Cache home directory entries
+# 
+# To reduce I/O to the storage backend, or to prevent abcdesktop to rewrite data in '.config' user directory
+# you can defined entries in the desktop.directorytomemoryemptydir option.
+# 
+# The volumes are an an emptyDir (a temporary directory that shares a pod's lifetime) of Memory with a SizeLimit to 8Gi, by default.
+# desktop.directorytomemoryemptydir: [ '.cache', '.config' ]
+# desktop.directorytomemory: { 'emptyDir': { 'medium': 'Memory', 'sizeLimit': '8Gi' } }
+# Mounts:
+#  /home/fry/.cache from cache (rw)
+#  /home/fry/.config from config (rw)
+#   
+# Volumes:
+#   cache:
+#     Type:       EmptyDir (a temporary directory that shares a pod's lifetime)
+#     Medium:     Memory
+#     SizeLimit:  8Gi
+#   config:
+#     Type:       EmptyDir (a temporary directory that shares a pod's lifetime)
+#     Medium:     Memory
+#     SizeLimit:  8Gi
+#
+# the default value is desktop.directorytomemoryemptydir: []
+# 
+
+#
+# desktop.nodeselector
+# This option permits to assign user pods to nodes
+#
+# - dict : 
+# description: It specifies a map of key-value pairs. 
+# For the pod to be eligible to run on a node, the node must have each of the indicated key-value pairs as labels  (it can have additional labels as well). 
+# The most common usage is one key-value pair.
+# On the cluster set label to node 
+# kubectl label node YOURNODE abcdesktoprole=worker
+# for example 
+# desktop.nodeselector : { 'abcdesktoprole': 'worker' }
+desktop.nodeselector: {}
+
+#
+# ClusterRole must be bind to pyos-service account to permit list cluster nodes
+# ClusterRole is defined on https://raw.githubusercontent.com/abcdesktopio/conf/main/kubernetes/rbac-cluster.yaml
+# use ClusterRoleBinding and ClusterRole
+# if pyos-service account does NOT have ClusterRole image pulling is not guarantee
+#
+# the default service account role is RoleBinding 
+# set at https://raw.githubusercontent.com/abcdesktopio/conf/main/kubernetes/rbac-role.yaml
+#
+
+
+#
+# /composer/overwrite_environment_variable_for_application.sh
+# This script is hosted by the pod in the graphical container.
+# overwrite_environment_variable_for_application.sh must return a list of dict 
+# Then a application starts ( it can be 'ephemeral_container' or 'pod_application' ), 
+# if desktop.overwrite_environment_variable_for_application is set to a string, 
+# then pyos execute the script and expect for a list of dict ( json formatted )
+#  ./overwrite_environment_variable_for_application.sh
+# [ { "SAMPLE_ENV_VAR_NAME" : "samplevalue" } ]
+# It adds or overwrite the variables to the env var list
+# The defautl value for desktop.overwrite_environment_variable_for_application is None
+#
+# You need to enable this to share the same nvidia GPU UUID from the pods to ephemeral container  
+# 
+# desktop.overwrite_environment_variable_for_application : "/composer/overwrite_environment_variable_for_application.sh"
+
+# Add default environment vars 
+# desktop.envlocal is a dictionary. 
+# desktop.envlocal contains a (key,value) added by default as environment variables to oc.user.
+# Only static variables are defined here.
+# Dynamics values are set by python code 
+# 
+desktop.envlocal: { 'WEBSOCKIFY_HEARTBEAT':'30', 'LIBOVERLAY_SCROLLBAR':'0', 'X11LISTEN':'tcp', 'XDG_RUNTIME_DIR': '/tmp/runtime', 'DISABLE_RTKIT': 'y', 'ABCDESKTOP_FORCE_OVERWRITE_PLASMA_CONFIG': 'true' }
+
+# 
+# to update session timeout 
+# change WEBSOCKIFY_HEARTBEAT 
+# use 'WEBSOCKIFY_HEARTBEAT':'30' 
+# the new WEBSOCKIFY_HEARTBEAT the value is in second
+# if you can't update the proxy-read-timeout and proxy-send-timeout
+# read https://github.com/abcdesktopio/oc.pyos/issues/2 to get more details
+# desktop.envlocal: { 'LIBOVERLAY_SCROLLBAR':'0', 'UBUNTU_MENUPROXY':'0', 'X11LISTEN':'tcp', 'WEBSOCKIFY_HEARTBEAT':'30' }
+
+# 
+# for demo or kiosk mode
+# remove all files in user's home directory
+# add ['lifecycle'] = {   'preStop': { 'exec': { 'command': [ "/bin/bash", "-c", "rm -rf ~/{*,.*}" ] } } 
+# to the graphical container
+desktop.removehomedirectory : False
+
+# remove persistent volume default value 
+desktop.removepersistentvolume: False
+
+# remove persistent volume claim default value 
+desktop.removepersistentvolumeclaim: False
+
+
+#
+# desktop default generic user like guest
+#
+# if auth manager can't get uid number or gid number
+# This is a default posix account 
+# when anonymous user is selected or if the OpenID provider doesn't provide this information
+#
+# balloon is the default generic user name.
+desktop.username : 'balloon'
+# default user id of desktop.username
+desktop.userid : 4096
+# default group id of desktop.username
+desktop.groupid : 4096
+# default home directory of desktop.username
+desktop.userhomedirectory : '/home/balloon'
+# default password if provider is implicit or external
+desktop.userpasswd : 'lmdpocpetit'
+# END OF DESKTOP OPTIONS
+
+
+
+# 
+# default dock config
+# dock option describes which default application are show by default
+# dock option is a dictionary
+# 'terminal'    :  Terminal application
+# terminal': {
+#    'args': '',
+#    'acl': { 'permit': [ 'all' ] },
+#    'name': u'TerminalBuiltin',
+#    'keyword': u'terminal,shell,bash,builtin,pantheon',
+#    'launch': u'qterminal.qterminal',
+#    'displayname': u'Terminal Builtin',
+#    'execmode': u'builtin',
+#    'cat': u'utilities,development',
+#    'id': u'terminalbuiltin.d',
+#    'hideindock': True,
+#    'icon': u'pantheon-terminal-builtin-icons.svg'
+#  },
+#
+# 'webshell'    :  HTML 5, terminal application based on xterm.js
+# The values are parsed by javascript front  
+# 
+dock : {  
+'webshell': { 
+    'name': u'WebShell',
+    'acl': { 'permit': [ 'all' ] },
+    'keyword': u'terminal,shell,webshell,bash,cmd',
+    'showinview': u'dock',
+    'launch': u'frontendjs.webshell',
+    'displayname': u'Web Shell',
+    'execmode': u'frontendjs',
+    'cat': u'utilities,development',
+    'id': u'webshell.d',
+    'icon': u'webshell.svg' } }
+
+
+# FRONT START OPTIONS 
+
+# welcomeinfo
+# Show a welcome message to front for maintenance or whatever 
+# welcomeinfo: { 
+#  'welcome': [ 
+#    { 'notbefore': '04 Dec 2023 00:12:00 GMT', 
+#      'notafter':  '08 Dec 2023 00:12:00 GMT', 
+#      'title': 'Platform scheduled maintenance', 
+#      'information': 'Scheduled service maintenance from 04 Dec 2023 00:12:00 GMT to 08 Dec 2023 00:12:00 GMT.' 
+#    } ] }
+
+welcomeinfo: {
+'welcome': [
+    { 'notbefore': '04 Dec 2023 00:12:00 GMT',
+    'notafter':  '08 Dec 2050 00:12:00 GMT',
+    'script' : {
+        'async': True,
+        'src': 'https://www.googletagmanager.com/gtag/js?id=G-VS25TGNTRZ'
+    }
+    },
+    { 'notbefore': '01 Dec 2023 00:00:00 GMT',
+    'notafter':  '01 Dec 2050 00:12:00 GMT',
+    'script': {
+        'data': 'window.dataLayer = window.dataLayer || []; \
+                function gtag() { dataLayer.push(arguments); }\
+                gtag(\'js\', new Date());\
+                gtag(\'config\', \'G-VS25TGNTRZ\'); '
+    }
+    },
+    { 'notbefore': '01 Dec 2023 00:12:00 GMT',
+    'notafter':  '01 Dec 2050 00:12:00 GMT',
+    'title': 'Information',
+    'information': 'The desktops are removed after 15 minutes of use'
+    } ] }
+
+
+
+
+# front zoom value 
+# set &lt;number&gt; values
+# default is 1 render element at its normal size.
+# use document.body.style.zoom non-standard zoom CSS property can be used to control the magnification level of an element.
+# zoom has not been implemented by Firefox
+# desktop.zoom: 1.1;
+# desktop.zoom: 0.7;
+desktop.zoom : 1
+
+# front.menuconfig is a dictionary to show or hide menu entries 
+# at the to rignt corner 
+# in front js
+# 'grabmouse': False,
+front.menuconfig  : { 'settings': True, 'appstore': True, 'screenshot':True, 'download': True, 'logout': True, 'disconnect': True }
+
+# show a notification when image takes time to create 
+# like pulling, pulled, 
+# this does not include the top bar status, but only notifications popup 
+front.imagenotification : { 'ephemeral_container' : False, 'pod_application' : False }
+
+#
+# desktop.defaultbackgroundcolors
+# list of string color 
+# example [ '#6EC6F0', '#333333' ]
+# The desktop.defaultbackgroundcolors allow you to change the desktop default background color.
+# The default value is a list of string 
+# [ '#6EC6F0', '#333333', '#666666', '#CD3C14', '#4BB4E6', '#50BE87', '#A885D8', '#FFB4E6' ]
+# The desktop.defaultbackgroundcolors length can contain up to 8 entries. 
+desktop.defaultbackgroundcolors : [ '#6EC6F0', '#333333', '#666666', '#CD3C14', '#4BB4E6', '#50BE87', '#A885D8', '#FFB4E6' ]
+
+# tips info
+# display a custom network information page
+tipsinfo : { 'networkmap': False }
+
+# FRONT END OPTIONS 
+
+
+
+#
+# GEOLOCATION Geolocation
+# params used for https://developer.mozilla.org/en-US/docs/Web/API/Geolocation/getCurrentPosition
+# An optional object including the following parameters:
+# 
+# maximumAge A positive long value indicating the maximum age in milliseconds of a possible cached position that is acceptable to return. If set to 0, it means that the device cannot use a cached position and must attempt to retrieve the real current position. If set to Infinity the device must return a cached position regardless of its age. Default: 0.
+# timeout A positive long value representing the maximum length of time (in milliseconds) the device is allowed to take in order to return a position. The default value is Infinity, meaning that getCurrentPosition() won't return until the position is available.
+# enableHighAccuracy A boolean value that indicates the application would like to receive the best possible results. If true and if the device is able to provide a more accurate position, it will do so. Note that this can result in slower response times or increased power consumption (with a GPS chip on a mobile device for example). On the other hand, if false, the device can take the liberty to save resources by responding more quickly and/or using less power. Default: false.
+# geolocation : { 'enableHighAccuracy': True, 'timeout': 5000, 'maximumAge': 0 }
+# GEOLOCATION END OPTIONS
+
+#
+# LOGGING SECTION
+# The logging configuration is a dictionnary object. 
+# The logging configuration describes where and how log message information have to been send.
+# The syslog and graylog protocol messaging are supported too.
+# The default features for each handlers are :
+# handler Features
+# stdout log message using a StreamHandler to the stream: ext://sys.stdout formatted as standard
+# stderr log message using a StreamHandler to the stream: ext://sys.stderr formatted as standard
+# trace  log message using a RotatingFileHandler to the file logs/trace.log formatted as standard 
+# cherrypy_access log message using a RotatingFileHandler to the file logs/access.log formatted as access
+# 
+# Sub modules used by od.py can log information too.
+# 
+# Sub module Default Values
+# docker.utils.config    { 'level': 'INFO' },
+# urllib3.connectionpool { 'level': 'ERROR'},
+#         
+# logging configuration 
+# come from https://docs.python.org/3.8/library/logging.config.html
+# you need to double %% to escape %
+# 
+# graylog https://github.com/severb/graypy
+# use handler class name as
+# graypy.GELFUDPHandler - UDP log forwarding
+# graypy.GELFTCPHandler - TCP log forwarding
+# graypy.GELFTLSHandler - TCP log forwarding with TLS support
+# graypy.GELFHTTPHandler - HTTP log forwarding
+# graypy.GELFRabbitHandler - RabbitMQ log forwarding
+#
+# type socket.SOCK_DGRAM and socket.SOCK_STREAM
+# socket.SOCK_STREAM &lt;SocketKind.SOCK_STREAM: 1&gt;
+# socket.SOCK_DGRAM &lt;SocketKind.SOCK_DGRAM: 2&gt;
+#
+# Add entry in 'handlers' send log to syslog or graylog
+# in 'handlers': {
+#      'gelftcp': {
+#        'class': 'graypy.GELFTCPHandler',
+#        'filters': [ 'odcontext' ],
+#        'level': 'INFO',
+#        'port': '12201',
+#        'host': '192.168.1.6'
+#      },
+#      'syslog': {
+#        'class': 'logging.handlers.SysLogHandler',
+#        'filters': [ 'odcontext' ],
+#        'level': 'INFO',
+#        'formatter': 'syslog',
+#        'socktype': socket.SOCK_STREAM,
+#        'address': [ '192.168.1.7', 5140 ]
+#      }, 
+#      ... }
+
+logging: {
+    "version": 1,
+    "disable_existing_loggers": False,
+    'formatters': {
+    'access': {
+        'format': '%%(message)s - user: %%(userid)s',
+        'datefmt': '%%Y-%%m-%%d %%H:%%M:%%S'
+    },
+    'standard': {
+        'format': '%%(asctime)s %%(nodename)s %%(thread)d %%(module)s [%%(levelname)-7s] %%(name)s.%%(funcName)s:%%(userid)s %%(message)s',
+        'datefmt': '%%Y-%%m-%%d %%H:%%M:%%S'
+    },
+    'syslog': {
+        'format': '%%(asctime)s %%(nodename)s %%(thread)s %%(levelname)s %%(module)s %%(process)d %%(name)s.%%(funcName)s:%%(userid)s %%(message)s',
+        'datefmt': '%%Y-%%m-%%d %%H:%%M:%%S'
+    },
+    'graylog': {
+        'format': '%%(levelname)s %%(nodename)s %%(thread)s %%(module)s %%(process)d %%(name)s.%%(funcName)s:%%(userid)s %%(message)s'
+    }
+    },
+    'filters': {
+    'odcontext': {
+        '()': 'oc.logging.OdContextFilter'
+    }
+    },
+    'handlers': {
+    'stdout': {
+        'class': 'logging.StreamHandler',
+        'filters': [ 'odcontext' ],
+        'level': 'DEBUG',
+        'formatter': 'standard',
+        'stream': 'ext://sys.stdout'
+    },
+    'stderr': {
+        'class': 'logging.StreamHandler',
+        'filters': [ 'odcontext' ],
+        'level': 'ERROR',
+        'formatter': 'standard',
+        'stream': 'ext://sys.stderr'
+    },
+    'trace': {
+        'class': 'logging.handlers.RotatingFileHandler',
+        'level': 'DEBUG',
+        'filters': [ 'odcontext' ],
+        'formatter': 'standard',
+        'filename': 'logs/trace.log',
+        'maxBytes': 10485760,
+        'backupCount': 20,
+        'encoding': 'utf8',
+        'mode': 'w'
+    },
+    'cherrypy_access': {
+        'class': 'logging.handlers.RotatingFileHandler',
+        'filters': [ 'odcontext' ],
+        'formatter': 'access',
+        'filename': 'logs/access.log',
+        'maxBytes': 10485760,
+        'backupCount': 20,
+        'encoding': 'utf8'
+    }
+    },
+    'loggers': {
+    # dedicated python modules 
+    'urllib3.connectionpool': {
+        'level': 'ERROR',
+    },
+    'kubernetes': {
+        'handlers': [ 'stderr', 'stdout',  'trace' ],
+        'level': 'ERROR',
+        'propagate': False
+    },
+    'cherrypy.access': {
+        'handlers': [ 'cherrypy_access' ],
+        'level': 'INFO',
+        'propagate': False
+    },
+    'requests_oauthlib' : {
+        'handlers': [ 'stderr', 'stdout',  'trace' ],
+        'level': 'ERROR',
+        'propagate': False
+    },
+    'cherrypy' : {
+        'handlers': [ 'stderr', 'stdout',  'trace' ],
+        'level': 'ERROR',
+    }
+    },
+    'root': {
+    # put the level to 'DEBUG', each handler fix the level value
+    'level': 'DEBUG',
+    'handlers': [ 'stderr', 'stdout',  'trace' ]
+    }}
+</code></pre></div>
+</details>
+<p>Finally, run the following commands to apply your changes to pyos.</p>
+<div class="highlight"><pre><span></span><code>NAMESPACE=abcdesktop
+kubectl create -n $NAMESPACE configmap abcdesktop-config --from-file=od.config -o yaml --dry-run=client | kubectl replace -n $NAMESPACE -f -
+kubectl rollout restart deploy pyos-od -n $NAMESPACE
+</code></pre></div>
+<p>Great ! Now you have your own abcdesktop demo platform running on GCP !</p>
+
+
+
+
+
+
+
+  
+  
+
+
+
+  
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Copyright &copy; 2020–2026 abcdesktop.io
+    </div>
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+    <a href="https://github.com/abcdesktopio" target="_blank" rel="noopener" title="abcdesktop.io on GitHub" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+<div style="text-align: center; padding: 0.5rem 0; font-size: 0.75rem; color: var(--md-default-fg-color--light);">
+  Looking for an older version? <a href="https://old.abcdesktop.com/" rel="nofollow noopener" target="_blank">Previous documentation (old.abcdesktop.com)</a>
+</div>
+
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../../../..", "features": ["navigation.top", "navigation.tabs", "navigation.instant", "content.action.edit", "content.code.copy"], "search": "../../../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../../../assets/javascripts/bundle.d7400e89.min.js"></script>
+      
+        <script src="../../../../js/tabbed-toc.js"></script>
+      
+        <script src="../../../../js/drawio-reload.js"></script>
+      
+    
+  </body>
+</html>
