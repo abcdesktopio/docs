@@ -5346,7 +5346,7 @@
 <h2 id="choose-to-install-default-network-policies-or-cilium-network-policies">Choose to install <code>default network policies</code> or <code>cilium network policies</code></h2>
 <h3 id="to-install-the-default-netpol-default-45yaml-file">To install the default <code>netpol-default-4.5.yaml</code> file</h3>
 <p>Apply the network policies to the <code>abcdesktop</code> namespace, run the following command:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>apply<span class="w"> </span>-f<span class="w"> </span>https://raw.githubusercontent.com/abcdesktopio/conf/main/kubernetes/netpol-default-4.5.yaml<span class="w"> </span>-n<span class="w"> </span>abcdesktop
+<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>create<span class="w"> </span>-f<span class="w"> </span>https://raw.githubusercontent.com/abcdesktopio/conf/main/kubernetes/netpol-default-4.5.yaml<span class="w"> </span>-n<span class="w"> </span>abcdesktop
 </code></pre></div>
 <div class="highlight"><pre><span></span><code>networkpolicy.networking.k8s.io/abcdesktop-rights created
 networkpolicy.networking.k8s.io/memcached-rights created
@@ -5378,7 +5378,7 @@ networkpolicy.networking.k8s.io/graylog-permits created
 </code></pre></div>
 <h3 id="to-install-the-cilium-netpol-ciliumnetworkpolicy-45yaml-file">To install the cilium <code>netpol-ciliumnetworkpolicy-4.5.yaml</code> file</h3>
 <p>Apply the network policies to the <code>abcdesktop</code> namespace, run the following command:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>apply<span class="w"> </span>-f<span class="w"> </span>https://raw.githubusercontent.com/abcdesktopio/conf/main/kubernetes/netpol-ciliumnetworkpolicy-4.5.yaml<span class="w"> </span>-n<span class="w"> </span>abcdesktop
+<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>create<span class="w"> </span>-f<span class="w"> </span>https://raw.githubusercontent.com/abcdesktopio/conf/main/kubernetes/netpol-ciliumnetworkpolicy-4.5.yaml<span class="w"> </span>-n<span class="w"> </span>abcdesktop
 </code></pre></div>
 <p>The command returns:</p>
 <div class="highlight"><pre><span></span><code>ciliumnetworkpolicy.cilium.io/abcdesktop-rights created
