@@ -6154,13 +6154,13 @@
 <li><strong>SMTP (<code>smtp-permits</code>):</strong> Remove cleartext port <code>25</code> if your mail relay supports STARTTLS (<code>587</code>) or SMTPS (<code>465</code>), and restrict destination IPs/FQDNs to your corporate mail relay.</li>
 </ul>
 <h4 id="4-constrain-world-egress-with-tocidr-or-tofqdns">4. Constrain <code>world</code> Egress with <code>toCIDR</code> or <code>toFQDNs</code></h4>
-<p>Instead of granting blanket <code>toEntities: [world]</code> access:
-* <strong>Identity Providers (<code>authentication-permits</code>, <code>pyos-rights</code>):</strong> Use Cilium's DNS-aware <code>toFQDNs</code> rules to restrict outbound port <code>443</code> traffic solely to your OAuth/OIDC provider domains (e.g., <code>login.microsoftonline.com</code>, <code>accounts.google.com</code>, or internal Keycloak FQDNs).
-* <strong>User Sessions (<code>ocuser-rights</code>, <code>ocapplications-permits</code>):</strong> If corporate policy requires web filtering, route user egress through an explicit HTTP/HTTPS proxy CIDR or apply <code>toFQDNs</code> allowlists.</p>
+<p>Instead of granting blanket <code>toEntities: [world]</code> access:</p>
+<ul>
+<li><strong>Identity Providers (<code>authentication-permits</code>, <code>pyos-rights</code>):</strong> Use Cilium's DNS-aware <code>toFQDNs</code> rules to restrict outbound port <code>443</code> traffic solely to your OAuth/OIDC provider domains (e.g., <code>www.facebook.com</code>, <code>www.googleapis.com</code>, <code>api.orange.com</code> or internal Keycloak FQDNs).</li>
+<li><strong>User Sessions (<code>ocuser-rights</code>, <code>ocapplications-permits</code>):</strong> If corporate policy requires web filtering, route user egress through an explicit HTTP/HTTPS proxy CIDR or apply <code>toFQDNs</code> allowlists.</li>
+</ul>
 <h4 id="5-clean-up-policy-hygiene-default-deny-safeguards">5. Clean Up Policy Hygiene &amp; Default-Deny Safeguards</h4>
 <ul>
-<li><strong>Remove <code>abcdesktop-rights</code>:</strong> Delete the commented-out <code>abcdesktop-rights</code> block from production manifests to prevent accidental activation of namespace-wide allow-all rules.</li>
-<li><strong>Align <code>ocuser-permits</code>:</strong> Remove TCP <code>631</code> (CUPS) from <code>ocuser-permits</code> egress, as <code>ocuser-rights</code> explicitly restricts printing traffic to <code>netpol/ocapplication: 'true'</code> pods only.</li>
 <li><strong>Add Explicit Egress Deny Fallback:</strong> Ensure Cilium is configured with policy enforcement mode set to <code>default</code> (or <code>always</code>) so that any pod without a matching policy cannot bypass segmentation.</li>
 </ul>
 
