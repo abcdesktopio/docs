@@ -23,7 +23,7 @@ tags:
 Apply the network policies to the `abcdesktop` namespace, run the following command:
 
 ```bash
-kubectl apply -f https://raw.githubusercontent.com/abcdesktopio/conf/main/kubernetes/netpol-default-{{ abcdesktop.latest_release }}.yaml -n abcdesktop
+kubectl create -f https://raw.githubusercontent.com/abcdesktopio/conf/main/kubernetes/netpol-default-{{ abcdesktop.latest_release }}.yaml -n abcdesktop
 ```
 
 ```
@@ -61,7 +61,7 @@ networkpolicy.networking.k8s.io/graylog-permits created
 Apply the network policies to the `abcdesktop` namespace, run the following command:
 
 ```bash
-kubectl apply -f https://raw.githubusercontent.com/abcdesktopio/conf/main/kubernetes/netpol-ciliumnetworkpolicy-{{ abcdesktop.latest_release }}.yaml -n abcdesktop
+kubectl create -f https://raw.githubusercontent.com/abcdesktopio/conf/main/kubernetes/netpol-ciliumnetworkpolicy-{{ abcdesktop.latest_release }}.yaml -n abcdesktop
 ```
 
 The command returns:
