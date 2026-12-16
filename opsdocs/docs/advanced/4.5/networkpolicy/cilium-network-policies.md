@@ -11,19 +11,7 @@ Rather than relying purely on static pod-to-pod selectors, the configuration ado
 
 ---
 
-## 2. Global Baseline Policy
-
-### `abcdesktop-rights`
-
-* **Endpoint Selector:** `{}` (Matches **all** endpoints in the namespace).
-* **Ingress:** `- {}` (Allows **all** inbound traffic from any source).
-* **Egress:** `- {}` (Allows **all** outbound traffic to any destination).
-
-> **CRITICAL ARCHITECTURAL NOTE:** In Cilium, network policies operate on an **additive allow-list** basis. Once any policy selects an endpoint, default-deny is enforced *unless* a rule explicitly allows traffic. Because `abcdesktop-rights` selects `{}` (every pod in the namespace) and specifies empty allow-all rules (`- {}`) for both ingress and egress, **it currently overrides and neutralizes the restrictive enforcement of all other policies in this file** (acting as a permissive/audit-mode baseline until removed or tightened).
-
----
-
-## 3. Core Infrastructure & Data Store Policies
+## 2. Core Infrastructure & Data Store Policies
 
 These services follow a strict symmetric pairing between `*-rights` (server ingress) and `*-permits` (client egress), alongside Prometheus/monitoring scraping access from the `kube-monitor` namespace (`netpol/metrics: 'true'`).
 
@@ -44,7 +32,7 @@ These services follow a strict symmetric pairing between `*-rights` (server ingr
 
 ---
 
-## 4. Ingress Routing & Reverse Proxy Layer
+## 3. Ingress Routing & Reverse Proxy Layer
 
 ### `router` & `nginx`
 * **`router-rights` (`run: router-od`):**
@@ -58,7 +46,7 @@ These services follow a strict symmetric pairing between `*-rights` (server ingr
 
 ---
 
-## 5. User Desktop & Application Pod Isolation
+## 4. User Desktop & Application Pod Isolation
 
 abcdesktop separates the user's graphical display server (`type: x11server`) from containerized applications (`netpol/ocapplication: 'true'`) and session proxies (`netpol/ocuser: 'true'`).
 
@@ -84,7 +72,7 @@ abcdesktop separates the user's graphical display server (`type: x11server`) fro
 
 ---
 
-## 6. External Services, Cluster API & Observability Permits
+## 5. External Services, Cluster API & Observability Permits
 
 These policies attach to pods via capability labels to grant outbound access to external infrastructure or cluster-level services:
 
@@ -99,9 +87,9 @@ These policies attach to pods via capability labels to grant outbound access to 
 
 ---
 
-## 7. Network Flow Diagrams (Mermaid)
+## 6. Network Flow Diagrams (Mermaid)
 
-### 7.1 Control Plane, Routing & Backend Services
+### 6.1 Control Plane, Routing & Backend Services
 
 ```mermaid
 flowchart LR
@@ -127,7 +115,7 @@ flowchart LR
     end
 ```
 
-### 7.2 User Desktop Session & X11 Application Flows
+### 6.2 User Desktop Session & X11 Application Flows
 
 ```mermaid
 flowchart TB
@@ -161,32 +149,28 @@ TCP 631 CUPS| X11
 
 ---
 
-## 8. Security Audit & Hardening Recommendations
+## 7. Security Audit & Hardening Recommendations
 
 While the policy architecture uses clean capability-based decoupling, several rules introduce significant security risks in a multi-tenant or production environment.
 
 ### High-Severity Findings
 
-1. **Global Allow-All Policy Disables Enforcement (`abcdesktop-rights`)**
-   * **Risk:** `abcdesktop-rights` selects all pods (`endpointSelector: {}`) and permits all ingress and egress (`- {}`). In Cilium, this completely neutralizes every other network policy in the namespace, leaving east-west traffic unrestricted.
-   * **Hardening:** Delete `abcdesktop-rights` once all pods are verified to have their required `netpol/*` labels, transitioning the namespace to true **Default-Deny**.
-
-2. **Unrestricted Egress to Private Cluster CIDRs (`0.0.0.0/0`)**
+1. **Unrestricted Egress to Private Cluster CIDRs (`0.0.0.0/0`)**
    * **Risk:** Policies such as `https-permits`, `storage-permits`, `pyos-rights`, `ocuser-rights`, and `ocapplications-permits` allow outbound traffic to `0.0.0.0/0` (or omit `toCIDRSet` entirely). A compromised user desktop (`x11server`) or application pod (`ocapplication`) can scan and connect to internal Kubernetes pod networks (`10.244.0.0/16`), service CIDRs, node IPs, or cloud metadata endpoints (`169.254.169.254`) on ports `80`, `443`, `445`, or `2049`.
    * **Hardening:** Uncomment and enforce `toCIDRSet` blocks with `except:` rules excluding internal pod/service/node CIDRs and link-local metadata ranges (`169.254.0.0/16`), or use Cilium `toEntities: ["world"]` for internet-only traffic.
 
-3. **Unauthenticated X11 TCP Exposure (`ocuser-rights`)**
+2. **Unauthenticated X11 TCP Exposure (`ocuser-rights`)**
    * **Risk:** `ocuser-rights` opens TCP port `6000` (raw X11) to any pod carrying `netpol/ocapplication: 'true'`. Because X11 lacks built-in transport encryption and strong per-client isolation, a rogue or compromised application pod could potentially sniff keystrokes or inject X11 events into the user's desktop session if MIT-MAGIC-COOKIE protections are bypassed.
    * **Hardening:** Ensure strict Xauthority cookie generation per container, and isolate user namespaces or enforce strict pod-level label matching (e.g., matching a unique session ID label) so an app from User A cannot reach User B's `x11server` pod.
 
 ### Medium-Severity Findings
 
 4. **Cross-Tenant Lateral Movement Between User Sessions**
-   * **Risk:** `ocuser-permits` allows any pod with `netpol/ocuser: 'true'` to connect to *any* pod with `type: 'x11server'` on ports `6081` and `29780–29789`. Similarly, `ocapplications-permits` allows any app pod to reach *any* `x11server` pod. If multiple users run in the same namespace, pods are not isolated per user session.
+   * **Risk:** `ocuser-permits` allows any pod with `netpol/ocuser: 'true'` to connect to *any* pod with `type: 'x11server'` on ports `6081` and `29780–29789`. Similarly, `ocapplications-permits` allows any app pod to reach *any* `x11server` pod. If multiple users run in the same namespace, pods are not isolated per user session. Make sure that only `router` pods set the label `netpol/ocuser: 'true'`.
    * **Hardening:** Deploy each user session in a dedicated namespace or enforce matching session/user labels via Cilium `CiliumClusterwideNetworkPolicy` / admission webhooks.
 
 5. **Overly Permissive `router-rights` and `router-permits` Mismatch**
-   * **Risk:** `router-rights` accepts ingress on ports `8000` and `8443` from *any* source (`fromEndpoints` is commented out). Furthermore, `router-permits` grants `netpol/router: 'true'` egress to `run: nginx-od`, whereas `nginx-rights` requires the source pod to have `netpol/nginx: 'true'`—creating a policy mismatch once `abcdesktop-rights` is removed.
+   * **Risk:** `router-rights` accepts ingress on ports `8000` and `8443` from *any* source (`fromEndpoints` is commented out). Furthermore, `router-permits` grants `netpol/router: 'true'` egress to `run: nginx-od`, whereas `nginx-rights` requires the source pod to have `netpol/nginx: 'true'`
    * **Hardening:** Restrict `router-rights` ingress strictly to the Ingress Controller / LoadBalancer entities, and align `router-permits` and `nginx-rights` labels so `router-od` is explicitly authorized by `nginx-rights`.
 
 6. **Broad DNS, LDAP, and SMTP Egress Targets**
