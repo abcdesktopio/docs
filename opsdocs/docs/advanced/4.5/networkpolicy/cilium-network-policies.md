@@ -224,11 +224,10 @@ If external traffic enters through a dedicated Ingress Controller (e.g., `ingres
 #### 4. Constrain `world` Egress with `toCIDR` or `toFQDNs`
 
 Instead of granting blanket `toEntities: [world]` access:
-* **Identity Providers (`authentication-permits`, `pyos-rights`):** Use Cilium's DNS-aware `toFQDNs` rules to restrict outbound port `443` traffic solely to your OAuth/OIDC provider domains (e.g., `login.microsoftonline.com`, `accounts.google.com`, or internal Keycloak FQDNs).
+
+* **Identity Providers (`authentication-permits`, `pyos-rights`):** Use Cilium's DNS-aware `toFQDNs` rules to restrict outbound port `443` traffic solely to your OAuth/OIDC provider domains (e.g., `www.facebook.com`, `www.googleapis.com`, `api.orange.com` or internal Keycloak FQDNs).
 * **User Sessions (`ocuser-rights`, `ocapplications-permits`):** If corporate policy requires web filtering, route user egress through an explicit HTTP/HTTPS proxy CIDR or apply `toFQDNs` allowlists.
 
 #### 5. Clean Up Policy Hygiene & Default-Deny Safeguards
 
-* **Remove `abcdesktop-rights`:** Delete the commented-out `abcdesktop-rights` block from production manifests to prevent accidental activation of namespace-wide allow-all rules.
-* **Align `ocuser-permits`:** Remove TCP `631` (CUPS) from `ocuser-permits` egress, as `ocuser-rights` explicitly restricts printing traffic to `netpol/ocapplication: 'true'` pods only.
 * **Add Explicit Egress Deny Fallback:** Ensure Cilium is configured with policy enforcement mode set to `default` (or `always`) so that any pod without a matching policy cannot bypass segmentation.
