@@ -5,6 +5,7 @@
 The `netpol-ciliumnetworkpolicy-4.5.yaml` manifest defines the micro-segmentation and network traffic rules for **abcdesktop** running on Kubernetes with the **Cilium CNI** (`cilium.io/v2`). 
 
 Rather than relying purely on static pod-to-pod selectors, the configuration adopts a **Role-Based / Capability-Based Labeling Model** split into two distinct policy types:
+
 * **`*-rights` (Ingress / Target Policies):** Attached to destination workloads (identified by `run: <service>-od` or `type: x11server`). They define *who* is permitted to talk to the service and on *which* ports.
 * **`*-permits` (Egress / Client Policies):** Attached to source pods via capability labels (`netpol/<capability>: 'true'`). Granting a pod a label like `netpol/mongodb: 'true'` automatically authorizes its outbound traffic to the MongoDB service on TCP port `27017`.
 
@@ -13,6 +14,7 @@ Rather than relying purely on static pod-to-pod selectors, the configuration ado
 ## 2. Global Baseline Policy
 
 ### `abcdesktop-rights`
+
 * **Endpoint Selector:** `{}` (Matches **all** endpoints in the namespace).
 * **Ingress:** `- {}` (Allows **all** inbound traffic from any source).
 * **Egress:** `- {}` (Allows **all** outbound traffic to any destination).
@@ -33,6 +35,7 @@ These services follow a strict symmetric pairing between `*-rights` (server ingr
 | **Speedtest** | `run: speedtest-od` | `netpol/speedtest: 'true'` | `8080 / TCP` | Allowed (`netpol/metrics: 'true'`) |
 
 ### `pyos` (Control Plane / Orchestrator)
+
 * **`pyos-rights` (`run: pyos-od`):**
   * **Ingress:** Accepts TCP `8000` from pods labeled `netpol/pyos: 'true'` and `kube-monitor` metrics scrapers.
   * **Egress:** Explicitly allows TCP `8000` to `netpol/pyos: 'true'` (for inter-instance state syncing) and TCP `443` to `0.0.0.0/0` (for external OAuth providers).
