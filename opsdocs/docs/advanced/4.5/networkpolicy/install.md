@@ -1,5 +1,5 @@
 ---
-title: Install Kubernetes Network Policies for abcdesktop.io | abcdesktop.io
+title: Install Kubernetes Network Policies or Cilium Network Policies for abcdesktop.io | abcdesktop.io
 description: Deploy Kubernetes NetworkPolicy objects to enforce traffic isolation between abcdesktop.io pods, implementing a default-deny posture with explicit allowlists.
 keywords: NetworkPolicy, network policy, traffic isolation, default-deny, Kubernetes, security, abcdesktop, Calico, Cilium
 tags:
@@ -10,20 +10,21 @@ tags:
   - AD
   - security
   - NetworkPolicy
+  - Cilium
   - installation
 ---
 
-# Install default netpol
+# Install `network policies`
 
-## Apply the default `netpol-default-{{ abcdesktop.latest_release }}.yaml` file
+## Choose to install `default network policies` or `cilium network policies`
 
-To apply the network policies to the `abcdesktop` namespace, run the following command:
+### To install the default `netpol-default-{{ abcdesktop.latest_release }}.yaml` file
+
+Apply the network policies to the `abcdesktop` namespace, run the following command:
 
 ```bash
 kubectl apply -f https://raw.githubusercontent.com/abcdesktopio/conf/main/kubernetes/netpol-default-{{ abcdesktop.latest_release }}.yaml -n abcdesktop
 ```
-
-The command returns:
 
 ```
 networkpolicy.networking.k8s.io/abcdesktop-rights created
@@ -55,8 +56,48 @@ networkpolicy.networking.k8s.io/apiserver-permits created
 networkpolicy.networking.k8s.io/graylog-permits created
 ```
 
+### To install the cilium `netpol-ciliumnetworkpolicy-{{ abcdesktop.latest_release }}.yaml` file
 
-### Test the network policies
+Apply the network policies to the `abcdesktop` namespace, run the following command:
+
+```bash
+kubectl apply -f https://raw.githubusercontent.com/abcdesktopio/conf/main/kubernetes/netpol-ciliumnetworkpolicy-{{ abcdesktop.latest_release }}.yaml -n abcdesktop
+```
+
+The command returns:
+
+```
+ciliumnetworkpolicy.cilium.io/abcdesktop-rights created
+ciliumnetworkpolicy.cilium.io/memcached-rights created
+ciliumnetworkpolicy.cilium.io/memcached-permits created
+ciliumnetworkpolicy.cilium.io/mongodb-rights created
+ciliumnetworkpolicy.cilium.io/mongodb-permits created
+ciliumnetworkpolicy.cilium.io/console-rights created
+ciliumnetworkpolicy.cilium.io/console-permits created
+ciliumnetworkpolicy.cilium.io/speedtest-rights created
+ciliumnetworkpolicy.cilium.io/speedtest-permits created
+ciliumnetworkpolicy.cilium.io/pyos-rights created
+ciliumnetworkpolicy.cilium.io/pyos-permits created
+ciliumnetworkpolicy.cilium.io/router-rights created
+ciliumnetworkpolicy.cilium.io/router-permits created
+ciliumnetworkpolicy.cilium.io/nginx-rights created
+ciliumnetworkpolicy.cilium.io/nginx-permits created
+ciliumnetworkpolicy.cilium.io/ocapplications-permits created
+ciliumnetworkpolicy.cilium.io/ocuser-rights created
+ciliumnetworkpolicy.cilium.io/ocuser-permits created
+ciliumnetworkpolicy.cilium.io/authentication-permits created
+ciliumnetworkpolicy.cilium.io/ldap-permits created
+ciliumnetworkpolicy.cilium.io/ldap-rights created
+ciliumnetworkpolicy.cilium.io/smtp-permits created
+ciliumnetworkpolicy.cilium.io/https-permits created
+ciliumnetworkpolicy.cilium.io/storage-permits created
+ciliumnetworkpolicy.cilium.io/coredns-permits created
+ciliumnetworkpolicy.cilium.io/apiserver-permits created
+ciliumnetworkpolicy.cilium.io/graylog-permits created
+```
+
+
+## Test the network policies (default and cilium)
 
 - Log in to your abcdesktop instance.
 - Open a web shell and run the following curl command:
