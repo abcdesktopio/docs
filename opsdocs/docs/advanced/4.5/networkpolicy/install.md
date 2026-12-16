@@ -13,7 +13,7 @@ tags:
   - installation
 ---
 
-# Install
+# Install default netpol
 
 ## Apply the default `netpol-default-{{ abcdesktop.latest_release }}.yaml` file
 
