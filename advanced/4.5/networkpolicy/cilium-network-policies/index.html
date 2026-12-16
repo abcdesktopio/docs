@@ -15,6 +15,10 @@
         <link rel="canonical" href="https://www.abcdesktop.io/advanced/4.5/networkpolicy/cilium-network-policies/">
       
       
+        <link rel="prev" href="../netpol/">
+      
+      
+        <link rel="next" href="../install/">
       
       
         
@@ -25,7 +29,7 @@
     
     
       
-        <title>CiliumNetworkPolicy Architecture & Security Audit for abcdesktop (v4.5) - www.abcdesktop.io</title>
+        <title>Cilium Network Policy - www.abcdesktop.io</title>
       
     
     
@@ -92,7 +96,7 @@
   <meta property="og:site_name" content="abcdesktop.io" />
   <meta property="og:url"       content="https://www.abcdesktop.io/advanced/4.5/networkpolicy/cilium-network-policies/" />
   
-  <meta property="og:title"       content="CiliumNetworkPolicy Architecture &amp; Security Audit for abcdesktop (v4.5) | abcdesktop.io" />
+  <meta property="og:title"       content="Cilium Network Policy | abcdesktop.io" />
   
   
   <meta property="og:description" content="abcdesktop.io is a free, open source Kubernetes virtual desktop platform delivering remote browser isolation open source (RBI) and Remote Application Isolation (RAI). A self-hosted DaaS and VDI open source Kubernetes alternative to Apache Guacamole and Kasm Workspaces, accessible from any HTML5 web browser — no client-side installation required." />
@@ -112,7 +116,7 @@
   <meta name="twitter:card"        content="summary_large_image" />
   <meta name="twitter:site"        content="@abcdesktopIO" />
   
-  <meta name="twitter:title"       content="CiliumNetworkPolicy Architecture &amp; Security Audit for abcdesktop (v4.5) | abcdesktop.io" />
+  <meta name="twitter:title"       content="Cilium Network Policy | abcdesktop.io" />
   
   
   <meta name="twitter:description" content="abcdesktop.io is a free, open source Kubernetes virtual desktop platform delivering remote browser isolation open source (RBI) and Remote Application Isolation (RAI). A self-hosted DaaS and VDI open source Kubernetes alternative to Apache Guacamole and Kasm Workspaces, accessible from any HTML5 web browser — no client-side installation required." />
@@ -188,7 +192,7 @@
 
   
 <meta property="og:type" content="website" />
-<meta property="og:title" content="CiliumNetworkPolicy Architecture &amp; Security Audit for abcdesktop (v4.5) - www.abcdesktop.io" />
+<meta property="og:title" content="Cilium Network Policy - www.abcdesktop.io" />
 <meta property="og:description" content="abcdesktop.io is a free, open source Kubernetes virtual desktop platform delivering remote browser isolation open source (RBI) and Remote Application Isolation (RAI). A self-hosted DaaS and VDI open source Kubernetes alternative to Apache Guacamole and Kasm Workspaces, accessible from any HTML5 web browser — no client-side installation required." />
 <meta property="og:image" content="https://www.abcdesktop.io/assets/images/social/advanced/4.5/networkpolicy/cilium-network-policies.png" />
 <meta property="og:image:type" content="image/png" />
@@ -196,7 +200,7 @@
 <meta property="og:image:height" content="630" />
 <meta property="og:url" content="https://www.abcdesktop.io/advanced/4.5/networkpolicy/cilium-network-policies/" />
 <meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:title" content="CiliumNetworkPolicy Architecture &amp; Security Audit for abcdesktop (v4.5) - www.abcdesktop.io" />
+<meta property="twitter:title" content="Cilium Network Policy - www.abcdesktop.io" />
 <meta property="twitter:description" content="abcdesktop.io is a free, open source Kubernetes virtual desktop platform delivering remote browser isolation open source (RBI) and Remote Application Isolation (RAI). A self-hosted DaaS and VDI open source Kubernetes alternative to Apache Guacamole and Kasm Workspaces, accessible from any HTML5 web browser — no client-side installation required." />
 <meta property="twitter:image" content="https://www.abcdesktop.io/assets/images/social/advanced/4.5/networkpolicy/cilium-network-policies.png" />
 </head>
@@ -244,7 +248,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              CiliumNetworkPolicy Architecture &amp; Security Audit for abcdesktop (v4.5)
+              Cilium Network Policy
             
           </span>
         </div>
@@ -366,6 +370,8 @@
   
   
   
+    
+  
   
     
     
@@ -373,10 +379,12 @@
   
   
   
+    
+  
   
     
     
-      <li class="md-tabs__item">
+      <li class="md-tabs__item md-tabs__item--active">
         <a href="../../../../architecture/overview/" class="md-tabs__link">
           
   
@@ -1041,24 +1049,29 @@
       
   
   
+    
   
   
+  
     
     
     
     
-      
-      
-    
-    
-    <li class="md-nav__item md-nav__item--nested">
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" checked>
         
           
-          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
             
   
   
@@ -1076,7 +1089,7 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="true">
           <label class="md-nav__title" for="__nav_3">
             <span class="md-nav__icon md-icon"></span>
             
@@ -3361,6 +3374,8 @@
                 
   
   
+    
+  
   
   
     
@@ -3371,11 +3386,11 @@
       
     
     
-    <li class="md-nav__item md-nav__item--nested">
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_6" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_6" checked>
         
           
           <label class="md-nav__link" for="__nav_3_6" id="__nav_3_6_label" tabindex="0">
@@ -3396,7 +3411,7 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_6_label" aria-expanded="false">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_6_label" aria-expanded="true">
           <label class="md-nav__title" for="__nav_3_6">
             <span class="md-nav__icon md-icon"></span>
             
@@ -3497,6 +3512,8 @@
                 
   
   
+    
+  
   
   
     
@@ -3507,11 +3524,11 @@
       
     
     
-    <li class="md-nav__item md-nav__item--nested">
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_6_2" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_6_2" checked>
         
           
           <label class="md-nav__link" for="__nav_3_6_2" id="__nav_3_6_2_label" tabindex="0">
@@ -3532,7 +3549,7 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_3_6_2_label" aria-expanded="false">
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_3_6_2_label" aria-expanded="true">
           <label class="md-nav__title" for="__nav_3_6_2">
             <span class="md-nav__icon md-icon"></span>
             
@@ -3557,7 +3574,7 @@
   <span class="md-ellipsis">
     
   
-    Netpol
+    Network Policy
   
 
     
@@ -3566,6 +3583,315 @@
   
 
       </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cilium Network Policy
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cilium Network Policy
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-overview-design-philosophy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Overview &amp; Design Philosophy
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-global-baseline-policy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Global Baseline Policy
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2. Global Baseline Policy">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#abcdesktop-rights" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        abcdesktop-rights
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-core-infrastructure-data-store-policies" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Core Infrastructure &amp; Data Store Policies
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3. Core Infrastructure &amp; Data Store Policies">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#pyos-control-plane-orchestrator" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        pyos (Control Plane / Orchestrator)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-ingress-routing-reverse-proxy-layer" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Ingress Routing &amp; Reverse Proxy Layer
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="4. Ingress Routing &amp; Reverse Proxy Layer">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#router-nginx" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        router &amp; nginx
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-user-desktop-application-pod-isolation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. User Desktop &amp; Application Pod Isolation
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="5. User Desktop &amp; Application Pod Isolation">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#ocuser-rights-type-x11server" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ocuser-rights (type: x11server)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ocapplications-permits-netpolocapplication-true" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ocapplications-permits (netpol/ocapplication: 'true')
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ocuser-permits-netpolocuser-true" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ocuser-permits (netpol/ocuser: 'true')
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-external-services-cluster-api-observability-permits" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. External Services, Cluster API &amp; Observability Permits
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7-network-flow-diagrams-mermaid" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. Network Flow Diagrams (Mermaid)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="7. Network Flow Diagrams (Mermaid)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#71-control-plane-routing-backend-services" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.1 Control Plane, Routing &amp; Backend Services
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#72-user-desktop-session-x11-application-flows" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.2 User Desktop Session &amp; X11 Application Flows
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#8-security-audit-hardening-recommendations" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8. Security Audit &amp; Hardening Recommendations
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="8. Security Audit &amp; Hardening Recommendations">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#high-severity-findings" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        High-Severity Findings
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#medium-severity-findings" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Medium-Severity Findings
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
     </li>
   
 
@@ -3585,7 +3911,7 @@
   <span class="md-ellipsis">
     
   
-    Install
+    Install Netpol
   
 
     
