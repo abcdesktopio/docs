@@ -1,285 +1,195 @@
-# Cilium Network Policies Architecture in abcdesktop
+# CiliumNetworkPolicy Architecture & Security Audit for abcdesktop (v4.5)
 
-This document explains how network security rules are structured and enforced in the `abcdesktop` Kubernetes configuration using `CiliumNetworkPolicy` resources, including network flow diagrams and a security hardening audit.
+## 1. Overview & Design Philosophy
+
+The `netpol-ciliumnetworkpolicy-4.5.yaml` manifest defines the micro-segmentation and network traffic rules for **abcdesktop** running on Kubernetes with the **Cilium CNI** (`cilium.io/v2`). 
+
+Rather than relying purely on static pod-to-pod selectors, the configuration adopts a **Role-Based / Capability-Based Labeling Model** split into two distinct policy types:
+* **`*-rights` (Ingress / Target Policies):** Attached to destination workloads (identified by `run: <service>-od` or `type: x11server`). They define *who* is permitted to talk to the service and on *which* ports.
+* **`*-permits` (Egress / Client Policies):** Attached to source pods via capability labels (`netpol/<capability>: 'true'`). Granting a pod a label like `netpol/mongodb: 'true'` automatically authorizes its outbound traffic to the MongoDB service on TCP port `27017`.
 
 ---
 
-## 1. Core Architectural Pattern: Rights vs. Permits
+## 2. Global Baseline Policy
 
-The configuration relies on a **dual-policy model** using Kubernetes pod labels to decouple network access **receivers** from **initiators**:
+### `abcdesktop-rights`
+* **Endpoint Selector:** `{}` (Matches **all** endpoints in the namespace).
+* **Ingress:** `- {}` (Allows **all** inbound traffic from any source).
+* **Egress:** `- {}` (Allows **all** outbound traffic to any destination).
 
-1. **`*-rights` Policies (Ingress / Target side):**
-   - Select specific service pods via their identity label (e.g., `run: memcached-od`, `run: mongodb-od`, `type: x11server`).
-   - Define **which pods are allowed to connect to them** and on which ports.
-2. **`*-permits` Policies (Egress / Client side):**
-   - Select client pods that carry a capability label (e.g., `netpol/memcached: 'true'`, `netpol/dns: 'true'`).
-   - Grant those pods **outbound egress permission** to reach the corresponding target service and ports.
+> **CRITICAL ARCHITECTURAL NOTE:** In Cilium, network policies operate on an **additive allow-list** basis. Once any policy selects an endpoint, default-deny is enforced *unless* a rule explicitly allows traffic. Because `abcdesktop-rights` selects `{}` (every pod in the namespace) and specifies empty allow-all rules (`- {}`) for both ingress and egress, **it currently overrides and neutralizes the restrictive enforcement of all other policies in this file** (acting as a permissive/audit-mode baseline until removed or tightened).
+
+---
+
+## 3. Core Infrastructure & Data Store Policies
+
+These services follow a strict symmetric pairing between `*-rights` (server ingress) and `*-permits` (client egress), alongside Prometheus/monitoring scraping access from the `kube-monitor` namespace (`netpol/metrics: 'true'`).
+
+| Component | Server Label (`*-rights`) | Client Label (`*-permits`) | Port / Protocol | Monitoring (`kube-monitor`) |
+| :--- | :--- | :--- | :--- | :--- |
+| **Memcached** | `run: memcached-od` | `netpol/memcached: 'true'` | `11211 / TCP` | Allowed (`netpol/metrics: 'true'`) |
+| **MongoDB** | `run: mongodb-od` | `netpol/mongodb: 'true'` | `27017 / TCP` | Allowed (`netpol/metrics: 'true'`) |
+| **Console** | `run: console-od` | `netpol/console: 'true'` | `8000 / TCP` | Not configured |
+| **Speedtest** | `run: speedtest-od` | `netpol/speedtest: 'true'` | `8080 / TCP` | Allowed (`netpol/metrics: 'true'`) |
+
+### `pyos` (Control Plane / Orchestrator)
+* **`pyos-rights` (`run: pyos-od`):**
+  * **Ingress:** Accepts TCP `8000` from pods labeled `netpol/pyos: 'true'` and `kube-monitor` metrics scrapers.
+  * **Egress:** Explicitly allows TCP `8000` to `netpol/pyos: 'true'` (for inter-instance state syncing) and TCP `443` to `0.0.0.0/0` (for external OAuth providers).
+* **`pyos-permits` (`netpol/pyos: 'true'`):**
+  * **Egress:** Allows clients to reach `run: pyos-od` on TCP `8000`.
+
+---
+
+## 4. Ingress Routing & Reverse Proxy Layer
+
+### `router` & `nginx`
+* **`router-rights` (`run: router-od`):**
+  * **Ingress:** Allows inbound traffic on TCP `8443` and TCP `8000` from **any** source (note: the stricter `fromEndpoints` restriction is commented out in the manifest).
+* **`router-permits` (`netpol/router: 'true'`):**
+  * **Egress:** Allows outbound connections to `run: nginx-od` on TCP `8000`.
+* **`nginx-rights` (`run: nginx-od`):**
+  * **Ingress:** Allows TCP `8000` and `8443` only from pods in the `abcdesktop` namespace with `netpol/nginx: 'true'`, or metrics scrapers from `kube-monitor`.
+* **`nginx-permits` (`netpol/nginx: 'true'`):**
+  * **Egress:** Allows outbound connections to `run: nginx-od` on TCP `8000`.
+
+---
+
+## 5. User Desktop & Application Pod Isolation
+
+abcdesktop separates the user's graphical display server (`type: x11server`) from containerized applications (`netpol/ocapplication: 'true'`) and session proxies (`netpol/ocuser: 'true'`).
+
+### `ocuser-rights` (`type: x11server`)
+* **Ingress from Applications (`netpol/ocapplication: 'true'`):**
+  * **TCP `6000`:** X11 display protocol rendering.
+  * **TCP `4713`:** PulseAudio sound streaming.
+  * **TCP `631`:** CUPS printing daemon.
+* **Ingress from User Session Proxies (`netpol/ocuser: 'true'`):**
+  * **TCP `6081`:** VNC / Websockify HTML5 display stream.
+  * **TCP `29780–29789`:** Reserved dynamic node port range.
+* **Egress (Direct Internet & Auth Access):**
+  * **Port `53` (ANY):** DNS resolution.
+  * **Port `80` (TCP) & `443` (ANY):** Web browsing (HTTP/HTTPS/HTTP3).
+  * **Port `88` (ANY):** Kerberos KDC authentication.
+
+### `ocapplications-permits` (`netpol/ocapplication: 'true'`)
+* **Egress to `type: x11server`:** TCP `6000` (X11), `4713` (PulseAudio), `631` (CUPS).
+* **Egress to Any Destination:** Port `53` (ANY), `443` (ANY), `80` (TCP), `88` (ANY).
+
+### `ocuser-permits` (`netpol/ocuser: 'true'`)
+* **Egress to `type: x11server`:** TCP `6081` (Websockify), `29780–29789` (reserved), and `631` (CUPS).
+
+---
+
+## 6. External Services, Cluster API & Observability Permits
+
+These policies attach to pods via capability labels to grant outbound access to external infrastructure or cluster-level services:
+
+* **`coredns-permits` (`netpol/dns: 'true'`):** Egress to TCP/UDP `53` (unrestricted destination; `kube-system` restriction is commented out).
+* **`apiserver-permits` (`netpol/api: 'true'`):** Egress to the `kube-apiserver` entity on TCP `6443` / `8443`, plus CIDR `10.96.0.0/12` on TCP `443` (used by `pyos` to spawn and manage user desktop pods).
+* **`authentication-permits` (`netpol/auth: 'true'`):** Egress to TCP `443` (OAuth) and Port `88` ANY (Kerberos).
+* **`ldap-permits` (`netpol/ldaps: 'true'`) & `ldap-rights` (`run: openldap-od`):** Egress/Ingress on TCP `389` (LDAP), `636` (LDAPS), and demo ports `10389` / `10636`.
+* **`smtp-permits` (`netpol/smtp: 'true'`):** Egress to TCP `25`, `587`, and `465` for outbound email delivery.
+* **`https-permits` (`netpol/https: 'true'`):** Egress to `0.0.0.0/0` on TCP `443` and UDP `443` (QUIC / HTTP/3).
+* **`storage-permits` (`netpol/cifs: 'true'`):** Egress to `0.0.0.0/0` for SMB/CIFS (`137/UDP`, `138/UDP`, `139/TCP`, `445/TCP`) and NFS (`2049/TCP`).
+* **`graylog-permits` (`netpol/graylog: 'true'`):** Egress to `k8s-app: graylog` in namespace `kube-monitor` on UDP `1514` (Syslog) and TCP `12201` (GELF).
+
+---
+
+## 7. Network Flow Diagrams (Mermaid)
+
+### 7.1 Control Plane, Routing & Backend Services
 
 ```mermaid
 flowchart LR
-    subgraph ClientPod["Client Pod (e.g. pyos-od)"]
-        LabelClient["Label: netpol/&lt;service&gt;: 'true'"]
+    Client([External User / Browser]) -->|TCP 8000, 8443| Router[router-od]
+    
+    subgraph abcdesktop Namespace
+        Router -->|TCP 8000| Nginx[nginx-od]
+        Nginx -->|TCP 8000| PyOS[pyos-od]
+        Nginx -->|TCP 8000| Console[console-od]
+        Nginx -->|TCP 8080| Speedtest[speedtest-od]
+        
+        PyOS <-->|TCP 8000 Sync| PyOS
+        PyOS -->|TCP 11211| Memcached[memcached-od]
+        PyOS -->|TCP 27017| MongoDB[mongodb-od]
+        PyOS -->|TCP 389, 636| OpenLDAP[openldap-od]
     end
 
-    subgraph TargetPod["Target Pod (e.g. memcached-od)"]
-        LabelTarget["Label: run: &lt;service&gt;-od"]
+    subgraph Cluster & External
+        PyOS -->|TCP 6443, 8443, 443| K8sAPI[(kube-apiserver)]
+        PyOS -->|TCP 443| OAuth([External OAuth / Internet])
+        PyOS -->|UDP 1514, TCP 12201| Graylog[Graylog in kube-monitor]
+        Prom[Prometheus in kube-monitor] -->|Scrape Metrics| Nginx & PyOS & Memcached & MongoDB & Speedtest
     end
-
-    ClientPod -- "1. Egress allowed by<br/>&lt;service&gt;-permits" --> Firewall{"Cilium Policy Engine<br/>(Both rules required)"}
-    Firewall -- "2. Ingress allowed by<br/>&lt;service&gt;-rights" --> TargetPod
 ```
 
-> **Why this matters:** In Cilium, if a pod is selected by any policy that defines `ingress` or `egress` rules, traffic not explicitly allowed is denied by default. For Pod A to talk to Pod B, **Pod A must have an `egress` permit** (via a `netpol/*` label) **AND Pod B must have a matching `ingress` right** (via its `run` or `type` label).
-
----
-
-## 2. Baseline Cluster Policy
-
-| Policy Name | Target Pods | Rules | Behavior |
-| :--- | :--- | :--- | :--- |
-| **`abcdesktop-rights`** | `{}` (All pods in namespace) | `ingress: [{}]`<br>`egress: [{}]` | Acts as an open baseline allowing all ingress and egress traffic across the namespace unless overridden or restricted by more specific policies. *(Note: Often used as a permissive baseline or placeholder before tightening rules).* |
-
----
-
-## 3. Core Internal Infrastructure & Control Plane Flows
-
-The diagram below illustrates how internal `abcdesktop` components, the edge router, `pyos` control plane, data stores, and `kube-monitor` interact under their respective `*-rights` and `*-permits` rules:
+### 7.2 User Desktop Session & X11 Application Flows
 
 ```mermaid
-flowchart TD
-    External(["External Client / Browser"])
-    OAuth(["External OAuth Providers<br/>(0.0.0.0/0)"])
-    K8sAPI(["Kubernetes API Server<br/>(kube-apiserver / 10.96.0.0/12)"])
-
-    subgraph Monitoring["Namespace: kube-monitor"]
-        Prometheus["Prometheus Scraper<br/>(netpol/metrics: 'true')"]
-        Graylog["Graylog Server<br/>(k8s-app: graylog)"]
+flowchart TB
+    subgraph User Session Pods
+        Proxy["Session Proxy
+(netpol/ocuser: 'true')"]
+        X11["Graphical Desktop
+(type: 'x11server')"]
+        App["Containerized App
+(netpol/ocapplication: 'true')"]
     end
 
-    subgraph Core["Namespace: abcdesktop (Core & Control Plane)"]
-        Router["router-od<br/>(netpol/router: 'true')"]
-        Nginx["nginx-od<br/>(netpol/nginx: 'true')"]
-        Pyos["pyos-od<br/>(netpol/pyos: 'true', netpol/api: 'true')"]
-        Console["console-od"]
-        Memcached["memcached-od"]
-        MongoDB["mongodb-od"]
-        Speedtest["speedtest-od"]
+    Proxy -->|TCP 6081 VNC/Websockify
+TCP 29780-29789 Reserved
+TCP 631 CUPS| X11
+    App -->|TCP 6000 X11 Display
+TCP 4713 PulseAudio
+TCP 631 CUPS| X11
+
+    subgraph External & Infrastructure
+        DNS[(DNS Servers :53)]
+        Web([Internet HTTP/HTTPS :80, :443])
+        KDC[(Kerberos KDC :88)]
+        Storage[(SMB/CIFS :445 / NFS :2049)]
     end
 
-    %% Edge & Routing
-    External -->|"TCP 8000, 8443<br/>(router-rights)"| Router
-    Router -->|"TCP 8000<br/>(router-permits -> nginx-rights)"| Nginx
-
-    %% Pyos Sync & External
-    Pyos <-->|"TCP 8000 Self-Sync<br/>(pyos-rights / pyos-permits)"| Pyos
-    Pyos -->|"TCP 443<br/>(pyos-rights egress)"| OAuth
-    Pyos -->|"TCP 443, 6443, 8443<br/>(apiserver-permits)"| K8sAPI
-
-    %% Core Services (via netpol/* labels)
-    Pyos -.->|"TCP 11211<br/>(memcached-permits -> rights)"| Memcached
-    Pyos -.->|"TCP 27017<br/>(mongodb-permits -> rights)"| MongoDB
-    Nginx -.->|"TCP 8000<br/>(console-permits -> rights)"| Console
-    Nginx -.->|"TCP 8080<br/>(speedtest-permits -> rights)"| Speedtest
-
-    %% Monitoring & Logging
-    Prometheus -->|"TCP 8000, 8080, 8443, 11211, 27017<br/>(netpol/metrics: 'true')"| Core
-    Core -.->|"UDP 1514, TCP 12201<br/>(graylog-permits)"| Graylog
+    X11 -->|Port 53, 80, 443, 88| DNS & Web & KDC
+    App -->|Port 53, 80, 443, 88| DNS & Web & KDC
+    X11 -.->|If netpol/cifs: 'true'| Storage
 ```
-
-### Internal Service Policy Matrix
-
-| Service | Rights Policy (`ingress`) | Target Pod Selector | Permits Policy (`egress`) | Required Client Label | Allowed Ports & Protocols |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| **Memcached** | `memcached-rights` | `run: memcached-od` | `memcached-permits` | `netpol/memcached: 'true'` | `11211/TCP` (+ `kube-monitor` metrics) |
-| **MongoDB** | `mongodb-rights` | `run: mongodb-od` | `mongodb-permits` | `netpol/mongodb: 'true'` | `27017/TCP` (+ `kube-monitor` metrics) |
-| **Console** | `console-rights` | `run: console-od` | `console-permits` | `netpol/console: 'true'` | `8000/TCP` |
-| **Speedtest** | `speedtest-rights` | `run: speedtest-od` | `speedtest-permits` | `netpol/speedtest: 'true'` | `8080/TCP` (+ `kube-monitor` metrics) |
-| **Nginx** | `nginx-rights` | `run: nginx-od` | `nginx-permits` | `netpol/nginx: 'true'` (in `abcdesktop` ns) | `8000/TCP`, `8443/TCP` (Ingress); `8000/TCP` (Egress) |
 
 ---
 
-## 4. Control Plane & Routing Details (`pyos` & `router`)
+## 8. Security Audit & Hardening Recommendations
 
-### `pyos` (Python Orchestration Service)
-- **`pyos-rights`**:
-  - **Ingress:** Accepts traffic on `8000/TCP` from pods labeled `netpol/pyos: 'true'` and metrics scrapers in `kube-monitor` (`netpol/metrics: 'true'`).
-  - **Egress:**
-    - Connects to other `netpol/pyos: 'true'` pods on `8000/TCP` for internal state synchronization.
-    - Connects to any external IP (`0.0.0.0/0`) on `443/TCP` (HTTPS) to handle OAuth authentication providers.
-- **`pyos-permits`**:
-  - Grants pods labeled `netpol/pyos: 'true'` egress access to `run: pyos-od` on `8000/TCP`.
+While the policy architecture uses clean capability-based decoupling, several rules introduce significant security risks in a multi-tenant or production environment.
 
-### `router` (Edge / Traffic Router)
-- **`router-rights`**:
-  - **Ingress:** Allows incoming traffic on `8000/TCP` and `8443/TCP` from any source (`toPorts` without `fromEndpoints` restriction).
-- **`router-permits`**:
-  - **Egress:** Allows pods labeled `netpol/router: 'true'` to forward traffic to `run: nginx-od` on `8000/TCP`.
+### High-Severity Findings
 
----
+1. **Global Allow-All Policy Disables Enforcement (`abcdesktop-rights`)**
+   * **Risk:** `abcdesktop-rights` selects all pods (`endpointSelector: {}`) and permits all ingress and egress (`- {}`). In Cilium, this completely neutralizes every other network policy in the namespace, leaving east-west traffic unrestricted.
+   * **Hardening:** Delete `abcdesktop-rights` once all pods are verified to have their required `netpol/*` labels, transitioning the namespace to true **Default-Deny**.
 
-## 5. User Desktop & Application Pod Flows (`ocuser` & `ocapplications`)
+2. **Unrestricted Egress to Private Cluster CIDRs (`0.0.0.0/0`)**
+   * **Risk:** Policies such as `https-permits`, `storage-permits`, `pyos-rights`, `ocuser-rights`, and `ocapplications-permits` allow outbound traffic to `0.0.0.0/0` (or omit `toCIDRSet` entirely). A compromised user desktop (`x11server`) or application pod (`ocapplication`) can scan and connect to internal Kubernetes pod networks (`10.244.0.0/16`), service CIDRs, node IPs, or cloud metadata endpoints (`169.254.169.254`) on ports `80`, `443`, `445`, or `2049`.
+   * **Hardening:** Uncomment and enforce `toCIDRSet` blocks with `except:` rules excluding internal pod/service/node CIDRs and link-local metadata ranges (`169.254.0.0/16`), or use Cilium `toEntities: ["world"]` for internet-only traffic.
 
-User sessions in `abcdesktop` are split between the graphical desktop environment (`x11server` / `ocuser`) and containerized applications (`ocapplication`).
+3. **Unauthenticated X11 TCP Exposure (`ocuser-rights`)**
+   * **Risk:** `ocuser-rights` opens TCP port `6000` (raw X11) to any pod carrying `netpol/ocapplication: 'true'`. Because X11 lacks built-in transport encryption and strong per-client isolation, a rogue or compromised application pod could potentially sniff keystrokes or inject X11 events into the user's desktop session if MIT-MAGIC-COOKIE protections are bypassed.
+   * **Hardening:** Ensure strict Xauthority cookie generation per container, and isolate user namespaces or enforce strict pod-level label matching (e.g., matching a unique session ID label) so an app from User A cannot reach User B's `x11server` pod.
 
-```mermaid
-flowchart LR
-    subgraph AppPod["Containerized App Pod"]
-        OcApp["Label: netpol/ocapplication: 'true'"]
-    end
+### Medium-Severity Findings
 
-    subgraph DesktopPod["User Desktop Pod (type: x11server)"]
-        X11["X11 Display (TCP 6000)<br/>PulseAudio (TCP 4713)<br/>CUPS Print (TCP 631)"]
-        VNC["noVNC / Websockify (TCP 6081)<br/>Reserved Ports (TCP 29780-29789)"]
-    end
+4. **Cross-Tenant Lateral Movement Between User Sessions**
+   * **Risk:** `ocuser-permits` allows any pod with `netpol/ocuser: 'true'` to connect to *any* pod with `type: 'x11server'` on ports `6081` and `29780–29789`. Similarly, `ocapplications-permits` allows any app pod to reach *any* `x11server` pod. If multiple users run in the same namespace, pods are not isolated per user session.
+   * **Hardening:** Deploy each user session in a dedicated namespace or enforce matching session/user labels via Cilium `CiliumClusterwideNetworkPolicy` / admission webhooks.
 
-    subgraph ProxyUser["User Session Proxy / Peer"]
-        OcUser["Label: netpol/ocuser: 'true'"]
-    end
+5. **Overly Permissive `router-rights` and `router-permits` Mismatch**
+   * **Risk:** `router-rights` accepts ingress on ports `8000` and `8443` from *any* source (`fromEndpoints` is commented out). Furthermore, `router-permits` grants `netpol/router: 'true'` egress to `run: nginx-od`, whereas `nginx-rights` requires the source pod to have `netpol/nginx: 'true'`—creating a policy mismatch once `abcdesktop-rights` is removed.
+   * **Hardening:** Restrict `router-rights` ingress strictly to the Ingress Controller / LoadBalancer entities, and align `router-permits` and `nginx-rights` labels so `router-od` is explicitly authorized by `nginx-rights`.
 
-    subgraph ExternalNet["External & Directory Services"]
-        DNS["DNS (TCP/UDP 53)"]
-        Web["HTTP (TCP 80)<br/>HTTPS / HTTP3 (TCP/UDP 443)"]
-        KDC["Kerberos KDC (TCP/UDP 88)"]
-    end
+6. **Broad DNS, LDAP, and SMTP Egress Targets**
+   * **Risk:** `coredns-permits`, `ldap-permits`, and `smtp-permits` specify `toPorts` without `toEndpoints` or `toCIDRSet`, permitting connections to any IP on ports `53`, `389/636`, and `25/465/587`. Unconstrained DNS (`53`) enables DNS tunneling/exfiltration, and open port `25` enables spam relay abuse from compromised pods.
+   * **Hardening:** Scope `coredns-permits` strictly to `k8s-app: kube-dns` in `kube-system` (as noted in the manifest comments), and restrict LDAP and SMTP egress to explicit internal directory/mail server IPs or FQDNs (`toFQDNs`).
 
-    OcApp -->|"TCP 6000 (X11), TCP 4713 (Audio)<br/>(ocapplications-permits -> ocuser-rights)"| X11
-    OcUser -->|"TCP 6081 (noVNC), TCP 29780-29789, TCP 631<br/>(ocuser-permits -> ocuser-rights)"| VNC
-
-    OcApp -->|"DNS, HTTP/S, Kerberos<br/>(ocapplications-permits)"| ExternalNet
-    DesktopPod -->|"DNS, HTTP/S, Kerberos<br/>(ocuser-rights egress)"| ExternalNet
-```
-
-### Graphical Desktop (`ocuser-rights` & `ocuser-permits`)
-- **`ocuser-rights`** (targets `type: x11server`):
-  - **Ingress from `netpol/ocapplication: 'true'`:**
-    - `6000/TCP` (X11 display protocol)
-    - `4713/TCP` (PulseAudio sound server)
-    - `631/TCP` (CUPS printing service)
-  - **Ingress from `netpol/ocuser: 'true'`:**
-    - `6081/TCP` (noVNC / Websockify remote display)
-    - `29780–29789/TCP` (Reserved port range)
-  - **Egress:** Allows outbound DNS (`53/TCP+UDP`), HTTP/HTTPS/HTTP3 (`80/TCP`, `443/TCP+UDP`), and Kerberos KDC (`88/TCP+UDP`).
-- **`ocuser-permits`** (targets `netpol/ocuser: 'true'`):
-  - Grants egress to `type: x11server` on ports `6081/TCP`, `29780–29789/TCP`, and `631/TCP`.
-
-### Containerized Applications (`ocapplications-permits`)
-- Targets pods labeled `netpol/ocapplication: 'true'`.
-- **Egress to `type: x11server`:** Ports `6000/TCP` (X11) and `4713/TCP` (PulseAudio) so GUI apps can render video and audio inside the user's desktop pod.
-- **Egress to External/Network Services:** Ports `53/TCP+UDP` (DNS), `80/TCP` (HTTP), `443/TCP+UDP` (HTTPS & HTTP/3), and `88/TCP+UDP` (Kerberos).
-
----
-
-## 6. External & Cluster-Wide Capability Policies
-
-These policies assign modular network capabilities to any pod carrying the corresponding `netpol/*` label:
-
-```mermaid
-flowchart LR
-    subgraph LabeledPods["Pods with Capability Labels"]
-        P_DNS["netpol/dns: 'true'"]
-        P_AUTH["netpol/auth: 'true'"]
-        P_LDAP["netpol/ldaps: 'true'"]
-        P_SMTP["netpol/smtp: 'true'"]
-        P_HTTPS["netpol/https: 'true'"]
-        P_CIFS["netpol/cifs: 'true'"]
-        P_API["netpol/api: 'true'"]
-        P_LOG["netpol/graylog: 'true'"]
-    end
-
-    P_DNS -->|"coredns-permits<br/>TCP/UDP 53"| T_DNS(["CoreDNS / External DNS"])
-    P_AUTH -->|"authentication-permits<br/>TCP 443, TCP/UDP 88"| T_AUTH(["OAuth & Kerberos KDC"])
-    P_LDAP -->|"ldap-permits -> ldap-rights<br/>TCP 389, 636, 10389, 10636"| T_LDAP(["OpenLDAP (run: openldap-od) / AD"])
-    P_SMTP -->|"smtp-permits<br/>TCP 25, 465, 587"| T_SMTP(["SMTP Mail Relays"])
-    P_HTTPS -->|"https-permits<br/>TCP/UDP 443 (0.0.0.0/0)"| T_HTTPS(["External Web / APIs"])
-    P_CIFS -->|"storage-permits<br/>UDP 137-138, TCP 139, 445, 2049"| T_CIFS(["SMB/CIFS & NFS Shares"])
-    P_API -->|"apiserver-permits<br/>TCP 443, 6443, 8443"| T_API(["Kubernetes API Server"])
-    P_LOG -->|"graylog-permits<br/>UDP 1514, TCP 12201"| T_LOG(["Graylog (kube-monitor)"])
-```
-
-| Policy Name | Pod Label Selector | Direction | Destination / CIDR | Ports & Protocols | Purpose |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| **`authentication-permits`** | `netpol/auth: 'true'` | Egress | Any | `443/TCP` (HTTPS), `88/TCP+UDP` (Kerberos) | External OAuth & Kerberos authentication |
-| **`ldap-permits`** | `netpol/ldaps: 'true'` | Egress | Any | `389/TCP`, `636/TCP` (`10389`, `10636` for demo) | LDAP / LDAPS directory queries |
-| **`ldap-rights`** | `run: openldap-od` | Ingress | Any | `389/TCP`, `636/TCP`, `10389/TCP`, `10636/TCP` | Inbound directory requests to OpenLDAP pod |
-| **`smtp-permits`** | `netpol/smtp: 'true'` | Egress | Any | `25/TCP`, `465/TCP`, `587/TCP` | Outbound email delivery |
-| **`https-permits`** | `netpol/https: 'true'` | Egress | `0.0.0.0/0` | `443/TCP`, `443/UDP` (HTTP/3) | General external HTTPS / web access |
-| **`storage-permits`** | `netpol/cifs: 'true'` | Egress | `0.0.0.0/0` | `137/UDP`, `138/UDP`, `139/TCP`, `445/TCP` (SMB/CIFS), `2049/TCP` (NFS) | Network file share mounting |
-| **`coredns-permits`** | `netpol/dns: 'true'` | Egress | Any | `53/TCP`, `53/UDP` | Cluster & external DNS resolution |
-| **`apiserver-permits`** | `netpol/api: 'true'` | Egress | Entity `kube-apiserver` & CIDR `10.96.0.0/12` | `6443/TCP`, `8443/TCP`, `443/TCP` | Allows `pyos` to manage pods/services via K8s API |
-| **`graylog-permits`** | `netpol/graylog: 'true'` | Egress | `k8s-app: graylog` in `kube-monitor` ns | `1514/UDP` (Syslog), `12201/TCP` (GELF) | Centralized log shipping |
-
----
-
-## 7. Security Audit & Hardening Recommendations
-
-While the file establishes a strong foundation using the `rights`/`permits` model, several rules contain broad permissions, commented-out restrictions, or demo artifacts that should be hardened before production deployment.
-
-### Summary of Findings
-
-| Severity | Policy Name | Finding / Vulnerability | Impact |
-| :--- | :--- | :--- | :--- |
-| **CRITICAL** | `abcdesktop-rights` | Empty `endpointSelector: {}` with wildcard `ingress: [{}]` and `egress: [{}]`. | **Bypasses all isolation.** In Cilium, additive `allow` rules mean this single policy allows all ingress and egress for every pod in the namespace, rendering all other policies ineffective until removed. |
-| **HIGH** | `https-permits`, `storage-permits`, `pyos-rights`, `ocuser-rights`, `ocapplications-permits` | Unrestricted egress to `0.0.0.0/0` (or `toPorts` without destination) without excluding internal RFC1918 cluster/LAN CIDRs. | **Lateral movement & SSRF risk.** Compromised user desktops or apps can scan internal corporate networks, cloud metadata endpoints (`169.254.169.254`), or other Kubernetes namespaces on ports 80, 443, 445, or 2049. |
-| **HIGH** | `ocuser-rights` & `ocapplications-permits` | Cross-tenant horizontal access between any `netpol/ocapplication: 'true'` pod and any `type: x11server` pod. | **Session hijacking / X11 sniffing.** Because Cilium network policies match by label rather than per-user dynamic labels, an app in User A's session could potentially connect to User B's X11 (`6000/TCP`) or PulseAudio (`4713/TCP`) port if pod IPs are discovered. |
-| **MEDIUM** | `coredns-permits`, `ocuser-rights`, `ocapplications-permits` | DNS egress (`53/TCP+UDP`) allows connections to any IP rather than restricting to `kube-dns` / `coredns`. | **DNS tunneling / exfiltration.** Pods can bypass internal DNS logging/filtering by querying rogue external DNS servers directly. |
-| **MEDIUM** | `ldap-permits` & `ldap-rights` | Demo ports (`10389/TCP`, `10636/TCP`) and cleartext LDAP (`389/TCP`) are enabled without `fromEndpoints`/`toEndpoints` restrictions. | Expands attack surface with unencrypted directory traffic and non-production test ports. |
-| **LOW** | `router-rights` | Ingress on `8000/TCP` and `8443/TCP` has no `fromEndpoints` or `fromEntities` restriction (commented out in YAML). | Allows any pod inside the cluster to hit the router directly, bypassing upstream ingress controllers or WAFs. |
-
----
-
-### Actionable Hardening Steps
-
-#### 1. Remove or Replace `abcdesktop-rights` with Default-Deny
-Delete `abcdesktop-rights` once all pods have their proper `netpol/*` labels assigned, or replace it with an explicit default-deny policy:
-
-```yaml
-apiVersion: cilium.io/v2
-kind: CiliumNetworkPolicy
-metadata:
-  name: abcdesktop-default-deny
-spec:
-  endpointSelector: {}
-  ingress:
-  - {} # Replace with empty list [] to enforce default-deny ingress
-  egress: [] # Enforce default-deny egress
-```
-
-#### 2. Exclude Internal CIDRs from External Internet Egress (`toCIDRSet`)
-In `https-permits`, `ocuser-rights`, `ocapplications-permits`, and `pyos-rights`, uncomment and enforce `toCIDRSet` exclusions so user pods cannot reach private networks, Kubernetes pod/service CIDRs, or cloud metadata services:
-
-```yaml
-  egress:
-  - toCIDRSet:
-    - cidr: 0.0.0.0/0
-      except:
-      - 10.0.0.0/8
-      - 172.16.0.0/12
-      - 192.168.0.0/16
-      - 169.254.169.254/32 # Block Cloud Instance Metadata (IMDS)
-    toPorts:
-    - ports:
-      - port: "443"
-        protocol: TCP
-```
-
-#### 3. Restrict DNS Egress Strictly to CoreDNS (`coredns-permits`)
-Uncomment the `toEndpoints` block in `coredns-permits` (and apply the same pattern to `ocuser-rights` and `ocapplications-permits`) so DNS queries only go to the cluster DNS pods:
-
-```yaml
-  egress:
-  - toEndpoints:
-    - matchLabels:
-        "k8s:io.kubernetes.pod.namespace": kube-system
-        k8s-app: kube-dns
-    toPorts:
-    - ports:
-      - port: "53"
-        protocol: TCP
-      - port: "53"
-        protocol: UDP
-```
-
-#### 4. Tighten Directory, Storage, and Edge Policies
-- **LDAP (`ldap-permits` / `ldap-rights`):** Remove demo ports `10389` and `10636`, disable cleartext `389/TCP` in favor of LDAPS (`636/TCP`), and restrict `ldap-rights` ingress strictly to `fromEndpoints` matching `netpol/ldaps: 'true'`.
-- **Storage (`storage-permits`):** Replace `0.0.0.0/0` with the specific IP addresses or subnet CIDRs of your enterprise NAS / SMB / NFS servers.
-- **Router (`router-rights`):** Restrict ingress sources using `fromEntities: ["ingress"]` or `fromCIDRSet` matching your external load balancer / reverse proxy subnet.
+7. **Cleartext & Demo Ports Enabled in Production Manifest**
+   * **Risk:** `ldap-permits` and `ldap-rights` allow plaintext LDAP (`389`) and demo ports (`10389`, `10636`). `ocuser-rights` and `ocapplications-permits` allow plaintext HTTP (`80`).
+   * **Hardening:** Remove demo ports (`10389`, `10636`) and deprecate plaintext `389` in favor of LDAPS (`636`).
