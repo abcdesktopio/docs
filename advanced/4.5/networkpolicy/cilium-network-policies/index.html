@@ -215,7 +215,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#ciliumnetworkpolicy-architecture-security-audit-for-abcdesktop-v45" class="md-skip">
+        <a href="#abcdesktop-cilium-network-policies-documentation" class="md-skip">
           Skip to content
         </a>
       
@@ -3655,33 +3655,22 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#1-overview-design-philosophy" class="md-nav__link">
+  <a href="#1-overview" class="md-nav__link">
     <span class="md-ellipsis">
       
-        1. Overview &amp; Design Philosophy
+        1. Overview
       
     </span>
   </a>
   
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#2-core-infrastructure-data-store-policies" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        2. Core Infrastructure &amp; Data Store Policies
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="2. Core Infrastructure &amp; Data Store Policies">
+    <nav class="md-nav" aria-label="1. Overview">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#pyos-control-plane-orchestrator" class="md-nav__link">
+  <a href="#policy-architecture-pattern" class="md-nav__link">
     <span class="md-ellipsis">
       
-        pyos (Control Plane / Orchestrator)
+        Policy Architecture Pattern
       
     </span>
   </a>
@@ -3694,22 +3683,66 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#3-ingress-routing-reverse-proxy-layer" class="md-nav__link">
+  <a href="#2-network-flow-architecture-diagram" class="md-nav__link">
     <span class="md-ellipsis">
       
-        3. Ingress Routing &amp; Reverse Proxy Layer
+        2. Network Flow Architecture Diagram
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="3. Ingress Routing &amp; Reverse Proxy Layer">
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-detailed-policy-matrix" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Detailed Policy Matrix
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3. Detailed Policy Matrix">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#router-nginx" class="md-nav__link">
+  <a href="#31-core-services-routing" class="md-nav__link">
     <span class="md-ellipsis">
       
-        router &amp; nginx
+        3.1 Core Services &amp; Routing
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#32-user-desktop-sessions-applications" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.2 User Desktop Sessions &amp; Applications
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#33-databases-directory-services" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.3 Databases &amp; Directory Services
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#34-infrastructure-storage-auth-observability" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.4 Infrastructure, Storage, Auth &amp; Observability
       
     </span>
   </a>
@@ -3722,22 +3755,33 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#4-user-desktop-application-pod-isolation" class="md-nav__link">
+  <a href="#4-pod-label-reference-guide" class="md-nav__link">
     <span class="md-ellipsis">
       
-        4. User Desktop &amp; Application Pod Isolation
+        4. Pod Label Reference Guide
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="4. User Desktop &amp; Application Pod Isolation">
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-security-audit-hardening-recommendations" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Security Audit &amp; Hardening Recommendations
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="5. Security Audit &amp; Hardening Recommendations">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#ocuser-rights-type-x11server" class="md-nav__link">
+  <a href="#51-summary-of-identified-risks" class="md-nav__link">
     <span class="md-ellipsis">
       
-        ocuser-rights (type: x11server)
+        5.1 Summary of Identified Risks
       
     </span>
   </a>
@@ -3745,10 +3789,22 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#ocapplications-permits-netpolocapplication-true" class="md-nav__link">
+  <a href="#52-actionable-hardening-recommendations" class="md-nav__link">
     <span class="md-ellipsis">
       
-        ocapplications-permits (netpol/ocapplication: 'true')
+        5.2 Actionable Hardening Recommendations
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="5.2 Actionable Hardening Recommendations">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1-restrict-ingress-on-openldap-od-ldap-rights" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Restrict Ingress on openldap-od (ldap-rights)
       
     </span>
   </a>
@@ -3756,10 +3812,43 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#ocuser-permits-netpolocuser-true" class="md-nav__link">
+  <a href="#2-scope-ingress-on-router-od-router-rights" class="md-nav__link">
     <span class="md-ellipsis">
       
-        ocuser-permits (netpol/ocuser: 'true')
+        2. Scope Ingress on router-od (router-rights)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3-enforce-encrypted-protocols-eliminate-legacy-ports" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Enforce Encrypted Protocols &amp; Eliminate Legacy Ports
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#4-constrain-world-egress-with-tocidr-or-tofqdns" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Constrain world Egress with toCIDR or toFQDNs
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#5-clean-up-policy-hygiene-default-deny-safeguards" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Clean Up Policy Hygiene &amp; Default-Deny Safeguards
       
     </span>
   </a>
@@ -3768,90 +3857,6 @@
         
       </ul>
     </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#5-external-services-cluster-api-observability-permits" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        5. External Services, Cluster API &amp; Observability Permits
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#6-network-flow-diagrams-mermaid" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        6. Network Flow Diagrams (Mermaid)
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="6. Network Flow Diagrams (Mermaid)">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#61-control-plane-routing-backend-services" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        6.1 Control Plane, Routing &amp; Backend Services
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#62-user-desktop-session-x11-application-flows" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        6.2 User Desktop Session &amp; X11 Application Flows
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#7-security-audit-hardening-recommendations" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        7. Security Audit &amp; Hardening Recommendations
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="7. Security Audit &amp; Hardening Recommendations">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#high-severity-findings" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        High-Severity Findings
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#medium-severity-findings" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Medium-Severity Findings
-      
-    </span>
-  </a>
   
 </li>
         
@@ -5357,33 +5362,22 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#1-overview-design-philosophy" class="md-nav__link">
+  <a href="#1-overview" class="md-nav__link">
     <span class="md-ellipsis">
       
-        1. Overview &amp; Design Philosophy
+        1. Overview
       
     </span>
   </a>
   
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#2-core-infrastructure-data-store-policies" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        2. Core Infrastructure &amp; Data Store Policies
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="2. Core Infrastructure &amp; Data Store Policies">
+    <nav class="md-nav" aria-label="1. Overview">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#pyos-control-plane-orchestrator" class="md-nav__link">
+  <a href="#policy-architecture-pattern" class="md-nav__link">
     <span class="md-ellipsis">
       
-        pyos (Control Plane / Orchestrator)
+        Policy Architecture Pattern
       
     </span>
   </a>
@@ -5396,22 +5390,66 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#3-ingress-routing-reverse-proxy-layer" class="md-nav__link">
+  <a href="#2-network-flow-architecture-diagram" class="md-nav__link">
     <span class="md-ellipsis">
       
-        3. Ingress Routing &amp; Reverse Proxy Layer
+        2. Network Flow Architecture Diagram
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="3. Ingress Routing &amp; Reverse Proxy Layer">
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-detailed-policy-matrix" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Detailed Policy Matrix
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3. Detailed Policy Matrix">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#router-nginx" class="md-nav__link">
+  <a href="#31-core-services-routing" class="md-nav__link">
     <span class="md-ellipsis">
       
-        router &amp; nginx
+        3.1 Core Services &amp; Routing
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#32-user-desktop-sessions-applications" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.2 User Desktop Sessions &amp; Applications
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#33-databases-directory-services" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.3 Databases &amp; Directory Services
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#34-infrastructure-storage-auth-observability" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.4 Infrastructure, Storage, Auth &amp; Observability
       
     </span>
   </a>
@@ -5424,22 +5462,33 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#4-user-desktop-application-pod-isolation" class="md-nav__link">
+  <a href="#4-pod-label-reference-guide" class="md-nav__link">
     <span class="md-ellipsis">
       
-        4. User Desktop &amp; Application Pod Isolation
+        4. Pod Label Reference Guide
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="4. User Desktop &amp; Application Pod Isolation">
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-security-audit-hardening-recommendations" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Security Audit &amp; Hardening Recommendations
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="5. Security Audit &amp; Hardening Recommendations">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#ocuser-rights-type-x11server" class="md-nav__link">
+  <a href="#51-summary-of-identified-risks" class="md-nav__link">
     <span class="md-ellipsis">
       
-        ocuser-rights (type: x11server)
+        5.1 Summary of Identified Risks
       
     </span>
   </a>
@@ -5447,10 +5496,22 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#ocapplications-permits-netpolocapplication-true" class="md-nav__link">
+  <a href="#52-actionable-hardening-recommendations" class="md-nav__link">
     <span class="md-ellipsis">
       
-        ocapplications-permits (netpol/ocapplication: 'true')
+        5.2 Actionable Hardening Recommendations
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="5.2 Actionable Hardening Recommendations">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1-restrict-ingress-on-openldap-od-ldap-rights" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Restrict Ingress on openldap-od (ldap-rights)
       
     </span>
   </a>
@@ -5458,10 +5519,43 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#ocuser-permits-netpolocuser-true" class="md-nav__link">
+  <a href="#2-scope-ingress-on-router-od-router-rights" class="md-nav__link">
     <span class="md-ellipsis">
       
-        ocuser-permits (netpol/ocuser: 'true')
+        2. Scope Ingress on router-od (router-rights)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3-enforce-encrypted-protocols-eliminate-legacy-ports" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Enforce Encrypted Protocols &amp; Eliminate Legacy Ports
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#4-constrain-world-egress-with-tocidr-or-tofqdns" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Constrain world Egress with toCIDR or toFQDNs
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#5-clean-up-policy-hygiene-default-deny-safeguards" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Clean Up Policy Hygiene &amp; Default-Deny Safeguards
       
     </span>
   </a>
@@ -5470,90 +5564,6 @@
         
       </ul>
     </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#5-external-services-cluster-api-observability-permits" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        5. External Services, Cluster API &amp; Observability Permits
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#6-network-flow-diagrams-mermaid" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        6. Network Flow Diagrams (Mermaid)
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="6. Network Flow Diagrams (Mermaid)">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#61-control-plane-routing-backend-services" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        6.1 Control Plane, Routing &amp; Backend Services
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#62-user-desktop-session-x11-application-flows" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        6.2 User Desktop Session &amp; X11 Application Flows
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#7-security-audit-hardening-recommendations" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        7. Security Audit &amp; Hardening Recommendations
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="7. Security Audit &amp; Hardening Recommendations">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#high-severity-findings" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        High-Severity Findings
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#medium-severity-findings" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Medium-Severity Findings
-      
-    </span>
-  </a>
   
 </li>
         
@@ -5587,72 +5597,32 @@
   
 
 
-<h1 id="ciliumnetworkpolicy-architecture-security-audit-for-abcdesktop-v45">CiliumNetworkPolicy Architecture &amp; Security Audit for abcdesktop (v4.5)</h1>
-<h2 id="1-overview-design-philosophy">1. Overview &amp; Design Philosophy</h2>
-<p>The <code>netpol-ciliumnetworkpolicy-4.5.yaml</code> manifest defines the micro-segmentation and network traffic rules for <strong>abcdesktop</strong> running on Kubernetes with the <strong>Cilium CNI</strong> (<code>cilium.io/v2</code>). </p>
-<p>Rather than relying purely on static pod-to-pod selectors, the configuration adopts a <strong>Role-Based / Capability-Based Labeling Model</strong> split into two distinct policy types:</p>
+<h1 id="abcdesktop-cilium-network-policies-documentation">abcdesktop Cilium Network Policies Documentation</h1>
+<h2 id="1-overview">1. Overview</h2>
+<p>This document provides technical documentation for the <strong>CiliumNetworkPolicy</strong> (v2) configuration used to secure the abcdesktop Kubernetes environment. It implements a zero-trust, label-based micro-segmentation model that strictly controls ingress and egress network traffic across core services, user desktop sessions, containerized applications, and Kubernetes infrastructure components.</p>
+<h3 id="policy-architecture-pattern">Policy Architecture Pattern</h3>
+<p>The network policy design relies on two complementary naming conventions:</p>
 <ul>
-<li><strong><code>*-rights</code> (Ingress / Target Policies):</strong> Attached to destination workloads (identified by <code>run: &lt;service&gt;-od</code> or <code>type: x11server</code>). They define <em>who</em> is permitted to talk to the service and on <em>which</em> ports.</li>
-<li><strong><code>*-permits</code> (Egress / Client Policies):</strong> Attached to source pods via capability labels (<code>netpol/&lt;capability&gt;: 'true'</code>). Granting a pod a label like <code>netpol/mongodb: 'true'</code> automatically authorizes its outbound traffic to the MongoDB service on TCP port <code>27017</code>.</li>
+<li><strong><code>*-rights</code> (Ingress Policies):</strong> Applied to target services (e.g., <code>mongodb-od</code>, <code>memcached-od</code>) via <code>endpointSelector</code>. They define which source pods (identified by labels) and ports are permitted to send incoming traffic to the service.</li>
+<li><strong><code>*-permits</code> (Egress Policies):</strong> Applied to client or source pods via <code>endpointSelector</code> (typically using <code>netpol/&lt;service&gt;: 'true'</code> labels). They authorize pods to initiate outgoing traffic toward specific internal destinations, Kubernetes system services, or external networks (<code>world</code>).</li>
 </ul>
+<blockquote>
+<p><strong>Baseline Isolation Note:</strong> The global open baseline policy (<code>abcdesktop-rights</code>) is commented out by default. Consequently, Cilium enforces a strict default-deny posture for endpoints selected by policies, ensuring pods only communicate over explicitly defined ports and protocols.</p>
+</blockquote>
 <hr />
-<h2 id="2-core-infrastructure-data-store-policies">2. Core Infrastructure &amp; Data Store Policies</h2>
-<p>These services follow a strict symmetric pairing between <code>*-rights</code> (server ingress) and <code>*-permits</code> (client egress), alongside Prometheus/monitoring scraping access from the <code>kube-monitor</code> namespace (<code>netpol/metrics: 'true'</code>).</p>
-<table>
-<thead>
-<tr>
-<th style="text-align: left;">Component</th>
-<th style="text-align: left;">Server Label (<code>*-rights</code>)</th>
-<th style="text-align: left;">Client Label (<code>*-permits</code>)</th>
-<th style="text-align: left;">Port / Protocol</th>
-<th style="text-align: left;">Monitoring (<code>kube-monitor</code>)</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td style="text-align: left;"><strong>Memcached</strong></td>
-<td style="text-align: left;"><code>run: memcached-od</code></td>
-<td style="text-align: left;"><code>netpol/memcached: 'true'</code></td>
-<td style="text-align: left;"><code>11211 / TCP</code></td>
-<td style="text-align: left;">Allowed (<code>netpol/metrics: 'true'</code>)</td>
-</tr>
-<tr>
-<td style="text-align: left;"><strong>MongoDB</strong></td>
-<td style="text-align: left;"><code>run: mongodb-od</code></td>
-<td style="text-align: left;"><code>netpol/mongodb: 'true'</code></td>
-<td style="text-align: left;"><code>27017 / TCP</code></td>
-<td style="text-align: left;">Allowed (<code>netpol/metrics: 'true'</code>)</td>
-</tr>
-<tr>
-<td style="text-align: left;"><strong>Console</strong></td>
-<td style="text-align: left;"><code>run: console-od</code></td>
-<td style="text-align: left;"><code>netpol/console: 'true'</code></td>
-<td style="text-align: left;"><code>8000 / TCP</code></td>
-<td style="text-align: left;">Not configured</td>
-</tr>
-<tr>
-<td style="text-align: left;"><strong>Speedtest</strong></td>
-<td style="text-align: left;"><code>run: speedtest-od</code></td>
-<td style="text-align: left;"><code>netpol/speedtest: 'true'</code></td>
-<td style="text-align: left;"><code>8080 / TCP</code></td>
-<td style="text-align: left;">Allowed (<code>netpol/metrics: 'true'</code>)</td>
-</tr>
-</tbody>
-</table>
+<h2 id="2-network-flow-architecture-diagram">2. Network Flow Architecture Diagram</h2>
+<p>The following Mermaid diagram illustrates the authorized ingress and egress network flows across all components defined in the policy manifest.</p>
 <pre class="mermaid"><code>flowchart TD
-    %% Définition des styles
     classDef external fill:#f9f,stroke:#333,stroke-width:2px,color:#000
     classDef infra fill:#e1f5fe,stroke:#0277bd,stroke-width:2px,color:#000
     classDef core fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#000
     classDef user fill:#fff3e0,stroke:#ef6c00,stroke-width:2px,color:#000
 
-    %% Entités Externes &amp; Système
     World((Internet / World)):::external
     KubeDNS[kube-dns&lt;br/&gt;ns: kube-system]:::infra
     KubeAPI[kube-apiserver]:::infra
     KubeMon[kube-monitor&lt;br/&gt;Metrics &amp; Graylog]:::infra
 
-    %% Composants Core abcdesktop
     Router[router-od]:::core
     Nginx[nginx-od]:::core
     Pyos[pyos-od]:::core
@@ -5662,15 +5632,14 @@
     Memcached[memcached-od]:::core
     OpenLDAP[openldap-od]:::core
 
-    %% Espace Utilisateur
-    X11[x11server&lt;br/&gt;Session Utilisateur]:::user
-    OcApp[ocapplication&lt;br/&gt;Conteneur App]:::user
+    X11[x11server&lt;br/&gt;User Desktop Session]:::user
+    OcApp[ocapplication&lt;br/&gt;Containerized App]:::user
 
-    %% Flux Entrants Globaux
+    %% Unfiltered Ingress
     World --&gt;|TCP 8000, 8443| Router
     World --&gt;|TCP 389, 636, 10389, 10636| OpenLDAP
 
-    %% Flux Internes Core
+    %% Core Internal Flows
     Router --&gt;|TCP 8000| Nginx
     Nginx --&gt;|TCP 8000| Nginx
     Pyos --&gt;|TCP 8000| Nginx
@@ -5678,180 +5647,522 @@
     Console --&gt;|TCP 8000| Console
     Speedtest --&gt;|TCP 8080| Speedtest
 
-    %% Flux vers les Bases de Données &amp; Auth
+    %% Databases &amp; Directory Flows
     Pyos -.-&gt;|TCP 27017| Mongo
     Pyos -.-&gt;|TCP 11211| Memcached
     Pyos -.-&gt;|TCP 389, 636, 10389, 10636| OpenLDAP
 
-    %% Flux Espace Utilisateur
+    %% User Session &amp; App Flows
     OcApp --&gt;|TCP 6000 X11&lt;br/&gt;TCP 4713 Audio&lt;br/&gt;TCP 631 Print| X11
     Pyos -.-&gt;|TCP 6081 VNC&lt;br/&gt;TCP 29780-29789| X11
 
-    %% Flux vers Infrastructure K8s
+    %% Kubernetes Infrastructure &amp; Monitoring
     Pyos -.-&gt;|TCP 443, 6443, 8443| KubeAPI
     X11 --&gt;|ANY 53| KubeDNS
     OcApp --&gt;|ANY 53| KubeDNS
     KubeMon --&gt;|Metrics| Nginx &amp; Pyos &amp; Mongo &amp; Memcached &amp; Speedtest
 
-    %% Flux Sortants vers World
+    %% External Egress
     Pyos --&gt;|TCP 443 OAuth| World
     X11 --&gt;|TCP/UDP 80, 443, 88| World
     OcApp --&gt;|TCP/UDP 80, 443, 88| World</code></pre>
-<h3 id="pyos-control-plane-orchestrator"><code>pyos</code> (Control Plane / Orchestrator)</h3>
-<ul>
-<li><strong><code>pyos-rights</code> (<code>run: pyos-od</code>):</strong></li>
-<li><strong>Ingress:</strong> Accepts TCP <code>8000</code> from pods labeled <code>netpol/pyos: 'true'</code> and <code>kube-monitor</code> metrics scrapers.</li>
-<li><strong>Egress:</strong> Explicitly allows TCP <code>8000</code> to <code>netpol/pyos: 'true'</code> (for inter-instance state syncing) and TCP <code>443</code> to <code>0.0.0.0/0</code> (for external OAuth providers).</li>
-<li><strong><code>pyos-permits</code> (<code>netpol/pyos: 'true'</code>):</strong></li>
-<li><strong>Egress:</strong> Allows clients to reach <code>run: pyos-od</code> on TCP <code>8000</code>.</li>
-</ul>
+<p><em>(Note: Dashed arrows represent communications enabled when the source pod carries the corresponding <code>netpol/*: 'true'</code> label.)</em></p>
 <hr />
-<h2 id="3-ingress-routing-reverse-proxy-layer">3. Ingress Routing &amp; Reverse Proxy Layer</h2>
-<h3 id="router-nginx"><code>router</code> &amp; <code>nginx</code></h3>
-<ul>
-<li><strong><code>router-rights</code> (<code>run: router-od</code>):</strong></li>
-<li><strong>Ingress:</strong> Allows inbound traffic on TCP <code>8443</code> and TCP <code>8000</code> from <strong>any</strong> source (note: the stricter <code>fromEndpoints</code> restriction is commented out in the manifest).</li>
-<li><strong><code>router-permits</code> (<code>netpol/router: 'true'</code>):</strong></li>
-<li><strong>Egress:</strong> Allows outbound connections to <code>run: nginx-od</code> on TCP <code>8000</code>.</li>
-<li><strong><code>nginx-rights</code> (<code>run: nginx-od</code>):</strong></li>
-<li><strong>Ingress:</strong> Allows TCP <code>8000</code> and <code>8443</code> only from pods in the <code>abcdesktop</code> namespace with <code>netpol/nginx: 'true'</code>, or metrics scrapers from <code>kube-monitor</code>.</li>
-<li><strong><code>nginx-permits</code> (<code>netpol/nginx: 'true'</code>):</strong></li>
-<li><strong>Egress:</strong> Allows outbound connections to <code>run: nginx-od</code> on TCP <code>8000</code>.</li>
-</ul>
+<h2 id="3-detailed-policy-matrix">3. Detailed Policy Matrix</h2>
+<h3 id="31-core-services-routing">3.1 Core Services &amp; Routing</h3>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Policy Name</th>
+<th style="text-align: left;">Target Endpoint Selector</th>
+<th style="text-align: left;">Direction</th>
+<th style="text-align: left;">Allowed Peer / Destination</th>
+<th style="text-align: left;">Ports &amp; Protocols</th>
+<th style="text-align: left;">Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>router-rights</code></td>
+<td style="text-align: left;"><code>run: router-od</code></td>
+<td style="text-align: left;">Ingress</td>
+<td style="text-align: left;">Any source <em>(unfiltered)</em></td>
+<td style="text-align: left;">TCP <code>8000</code>, <code>8443</code></td>
+<td style="text-align: left;">Entry point for external and internal user traffic.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>router-permits</code></td>
+<td style="text-align: left;"><code>netpol/router: 'true'</code></td>
+<td style="text-align: left;">Egress</td>
+<td style="text-align: left;"><code>run: nginx-od</code></td>
+<td style="text-align: left;">TCP <code>8000</code></td>
+<td style="text-align: left;">Forwards routed HTTP traffic to the Nginx front-end.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>nginx-rights</code></td>
+<td style="text-align: left;"><code>run: nginx-od</code></td>
+<td style="text-align: left;">Ingress</td>
+<td style="text-align: left;"><code>netpol/nginx: 'true'</code>, <code>netpol/pyos: 'true'</code>, <code>netpol/router: 'true'</code>, <code>kube-monitor</code> (<code>netpol/metrics: 'true'</code>)</td>
+<td style="text-align: left;">TCP <code>8000</code></td>
+<td style="text-align: left;">Accepts traffic from router, orchestrator (<code>pyos</code>), peers, and metrics scraper.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>nginx-permits</code></td>
+<td style="text-align: left;"><code>netpol/nginx: 'true'</code></td>
+<td style="text-align: left;">Egress</td>
+<td style="text-align: left;"><code>run: nginx-od</code></td>
+<td style="text-align: left;">TCP <code>8000</code></td>
+<td style="text-align: left;">Allows Nginx instances to communicate with <code>nginx-od</code>.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>pyos-rights</code></td>
+<td style="text-align: left;"><code>run: pyos-od</code></td>
+<td style="text-align: left;">Ingress / Egress</td>
+<td style="text-align: left;"><strong>Ingress:</strong> <code>netpol/pyos: 'true'</code>, <code>kube-monitor</code> (<code>netpol/metrics: 'true'</code>)<br><strong>Egress:</strong> <code>netpol/pyos: 'true'</code> (TCP <code>8000</code>), <code>world</code> (TCP <code>443</code>)</td>
+<td style="text-align: left;">TCP <code>8000</code>, <code>443</code></td>
+<td style="text-align: left;">Handles control plane API requests, <code>pyos</code> peer self-syncing, and external OAuth calls.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>pyos-permits</code></td>
+<td style="text-align: left;"><code>netpol/pyos: 'true'</code></td>
+<td style="text-align: left;">Egress</td>
+<td style="text-align: left;"><code>run: pyos-od</code></td>
+<td style="text-align: left;">TCP <code>8000</code></td>
+<td style="text-align: left;">Permits authorized pods to reach the <code>pyos-od</code> service.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>console-rights</code></td>
+<td style="text-align: left;"><code>run: console-od</code></td>
+<td style="text-align: left;">Ingress</td>
+<td style="text-align: left;"><code>netpol/console: 'true'</code></td>
+<td style="text-align: left;">TCP <code>8000</code></td>
+<td style="text-align: left;">Restricts access to the web console service.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>console-permits</code></td>
+<td style="text-align: left;"><code>netpol/console: 'true'</code></td>
+<td style="text-align: left;">Egress</td>
+<td style="text-align: left;"><code>run: console-od</code></td>
+<td style="text-align: left;">TCP <code>8000</code></td>
+<td style="text-align: left;">Grants outbound access to <code>console-od</code>.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>speedtest-rights</code></td>
+<td style="text-align: left;"><code>run: speedtest-od</code></td>
+<td style="text-align: left;">Ingress</td>
+<td style="text-align: left;"><code>netpol/speedtest: 'true'</code>, <code>kube-monitor</code> (<code>netpol/metrics: 'true'</code>)</td>
+<td style="text-align: left;">TCP <code>8080</code></td>
+<td style="text-align: left;">Allows bandwidth test clients and monitoring to reach <code>speedtest-od</code>.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>speedtest-permits</code></td>
+<td style="text-align: left;"><code>netpol/speedtest: 'true'</code></td>
+<td style="text-align: left;">Egress</td>
+<td style="text-align: left;"><code>run: speedtest-od</code></td>
+<td style="text-align: left;">TCP <code>8080</code></td>
+<td style="text-align: left;">Grants outbound access to <code>speedtest-od</code>.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="32-user-desktop-sessions-applications">3.2 User Desktop Sessions &amp; Applications</h3>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Policy Name</th>
+<th style="text-align: left;">Target Endpoint Selector</th>
+<th style="text-align: left;">Direction</th>
+<th style="text-align: left;">Allowed Peer / Destination</th>
+<th style="text-align: left;">Ports &amp; Protocols</th>
+<th style="text-align: left;">Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>ocapplications-permits</code></td>
+<td style="text-align: left;"><code>netpol/ocapplication: 'true'</code></td>
+<td style="text-align: left;">Egress</td>
+<td style="text-align: left;"><code>type: 'x11server'</code><br><code>kube-dns</code> (<code>kube-system</code>)<br><code>world</code></td>
+<td style="text-align: left;"><strong>X11:</strong> TCP <code>6000</code> (X11), <code>4713</code> (PulseAudio), <code>631</code> (CUPS)<br><strong>DNS:</strong> ANY <code>53</code><br><strong>World:</strong> ANY <code>443</code>, <code>88</code> (Kerberos); TCP <code>80</code></td>
+<td style="text-align: left;">Enables containerized apps to render graphics/audio/printing on the user desktop, resolve DNS, and access web/Kerberos services.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>ocuser-rights</code></td>
+<td style="text-align: left;"><code>type: 'x11server'</code></td>
+<td style="text-align: left;">Ingress / Egress</td>
+<td style="text-align: left;"><strong>Ingress:</strong> <code>netpol/ocapplication: 'true'</code>, <code>netpol/ocuser: 'true'</code><br><strong>Egress:</strong> <code>kube-dns</code> (<code>kube-system</code>), <code>world</code></td>
+<td style="text-align: left;"><strong>Ingress (App):</strong> TCP <code>6000</code>, <code>4713</code>, <code>631</code><br><strong>Ingress (User):</strong> TCP <code>6081</code> (Websockify), <code>29780-29789</code><br><strong>Egress:</strong> ANY <code>53</code>, <code>443</code>, <code>88</code>; TCP <code>80</code></td>
+<td style="text-align: left;">Secures the user desktop pod, separating app display protocols from VNC/Websockify streaming ports.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>ocuser-permits</code></td>
+<td style="text-align: left;"><code>netpol/ocuser: 'true'</code></td>
+<td style="text-align: left;">Egress</td>
+<td style="text-align: left;"><code>type: 'x11server'</code></td>
+<td style="text-align: left;">TCP <code>6081</code>, <code>29780-29789</code>, <code>631</code></td>
+<td style="text-align: left;">Permits desktop proxy/management components to connect to user X11 sessions <em>(Note: TCP <code>631</code> is blocked on <code>ocuser-rights</code> ingress)</em>.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="33-databases-directory-services">3.3 Databases &amp; Directory Services</h3>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Policy Name</th>
+<th style="text-align: left;">Target Endpoint Selector</th>
+<th style="text-align: left;">Direction</th>
+<th style="text-align: left;">Allowed Peer / Destination</th>
+<th style="text-align: left;">Ports &amp; Protocols</th>
+<th style="text-align: left;">Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>memcached-rights</code></td>
+<td style="text-align: left;"><code>run: memcached-od</code></td>
+<td style="text-align: left;">Ingress</td>
+<td style="text-align: left;"><code>netpol/memcached: 'true'</code>, <code>kube-monitor</code> (<code>netpol/metrics: 'true'</code>)</td>
+<td style="text-align: left;">TCP <code>11211</code></td>
+<td style="text-align: left;">Restricts Memcached cache access to authorized clients and metrics collectors.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>memcached-permits</code></td>
+<td style="text-align: left;"><code>netpol/memcached: 'true'</code></td>
+<td style="text-align: left;">Egress</td>
+<td style="text-align: left;"><code>run: memcached-od</code></td>
+<td style="text-align: left;">TCP <code>11211</code></td>
+<td style="text-align: left;">Grants outbound connectivity to <code>memcached-od</code>.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>mongodb-rights</code></td>
+<td style="text-align: left;"><code>run: mongodb-od</code></td>
+<td style="text-align: left;">Ingress</td>
+<td style="text-align: left;"><code>netpol/mongodb: 'true'</code>, <code>kube-monitor</code> (<code>netpol/metrics: 'true'</code>)</td>
+<td style="text-align: left;">TCP <code>27017</code></td>
+<td style="text-align: left;">Restricts MongoDB database access to authorized clients and metrics collectors.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>mongodb-permits</code></td>
+<td style="text-align: left;"><code>netpol/mongodb: 'true'</code></td>
+<td style="text-align: left;">Egress</td>
+<td style="text-align: left;"><code>run: mongodb-od</code></td>
+<td style="text-align: left;">TCP <code>27017</code></td>
+<td style="text-align: left;">Grants outbound connectivity to <code>mongodb-od</code>.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>ldap-rights</code></td>
+<td style="text-align: left;"><code>run: openldap-od</code></td>
+<td style="text-align: left;">Ingress</td>
+<td style="text-align: left;">Any source <em>(unfiltered)</em></td>
+<td style="text-align: left;">TCP <code>389</code>, <code>636</code>, <code>10389</code>, <code>10636</code></td>
+<td style="text-align: left;">Accepts LDAP/LDAPS queries (ports <code>10389</code>/<code>10636</code> are designated for demo setups).</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>ldap-permits</code></td>
+<td style="text-align: left;"><code>netpol/ldaps: 'true'</code></td>
+<td style="text-align: left;">Egress</td>
+<td style="text-align: left;"><code>run: openldap-od</code><br><code>world</code></td>
+<td style="text-align: left;"><strong>Internal:</strong> TCP <code>389</code>, <code>636</code>, <code>10389</code>, <code>10636</code><br><strong>World:</strong> TCP <code>389</code>, <code>636</code></td>
+<td style="text-align: left;">Allows pods to authenticate against internal OpenLDAP or external enterprise directories.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="34-infrastructure-storage-auth-observability">3.4 Infrastructure, Storage, Auth &amp; Observability</h3>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Policy Name</th>
+<th style="text-align: left;">Target Endpoint Selector</th>
+<th style="text-align: left;">Direction</th>
+<th style="text-align: left;">Allowed Peer / Destination</th>
+<th style="text-align: left;">Ports &amp; Protocols</th>
+<th style="text-align: left;">Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>coredns-permits</code></td>
+<td style="text-align: left;"><code>netpol/dns: 'true'</code></td>
+<td style="text-align: left;">Egress</td>
+<td style="text-align: left;"><code>k8s-app: kube-dns</code> (<code>kube-system</code>)</td>
+<td style="text-align: left;">ANY <code>53</code></td>
+<td style="text-align: left;">Permits cluster DNS resolution.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>apiserver-permits</code></td>
+<td style="text-align: left;"><code>netpol/api: 'true'</code></td>
+<td style="text-align: left;">Egress</td>
+<td style="text-align: left;"><code>kube-apiserver</code> entity<br>CIDR <code>10.96.0.0/12</code></td>
+<td style="text-align: left;"><strong>Entity:</strong> TCP <code>6443</code>, <code>8443</code><br><strong>CIDR:</strong> TCP <code>443</code></td>
+<td style="text-align: left;">Enables <code>pyos</code> to orchestrate pods via the Kubernetes API server.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>authentication-permits</code></td>
+<td style="text-align: left;"><code>netpol/auth: 'true'</code></td>
+<td style="text-align: left;">Egress</td>
+<td style="text-align: left;"><code>world</code></td>
+<td style="text-align: left;">TCP <code>443</code> (OAuth), ANY <code>88</code> (Kerberos)</td>
+<td style="text-align: left;">Permits external identity provider and KDC authentication.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>https-permits</code></td>
+<td style="text-align: left;"><code>netpol/https: 'true'</code></td>
+<td style="text-align: left;">Egress</td>
+<td style="text-align: left;"><code>world</code></td>
+<td style="text-align: left;">ANY <code>443</code></td>
+<td style="text-align: left;">Grants general outbound HTTPS/QUIC access.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>smtp-permits</code></td>
+<td style="text-align: left;"><code>netpol/smtp: 'true'</code></td>
+<td style="text-align: left;">Egress</td>
+<td style="text-align: left;"><code>world</code></td>
+<td style="text-align: left;">TCP <code>25</code>, <code>465</code>, <code>587</code></td>
+<td style="text-align: left;">Permits outbound email delivery.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>storage-permits</code></td>
+<td style="text-align: left;"><code>netpol/cifs: 'true'</code></td>
+<td style="text-align: left;">Egress</td>
+<td style="text-align: left;"><code>world</code></td>
+<td style="text-align: left;">UDP <code>137</code>, <code>138</code><br>TCP <code>139</code>, <code>445</code>, <code>2049</code></td>
+<td style="text-align: left;">Permits mounting external SMB/CIFS and NFS file shares.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>graylog-permits</code></td>
+<td style="text-align: left;"><code>netpol/graylog: 'true'</code></td>
+<td style="text-align: left;">Egress</td>
+<td style="text-align: left;"><code>k8s-app: graylog</code> (<code>kube-monitor</code>)</td>
+<td style="text-align: left;">UDP <code>1514</code>, TCP <code>12201</code></td>
+<td style="text-align: left;">Forwards syslog and GELF log streams to Graylog.</td>
+</tr>
+</tbody>
+</table>
 <hr />
-<h2 id="4-user-desktop-application-pod-isolation">4. User Desktop &amp; Application Pod Isolation</h2>
-<p>abcdesktop separates the user's graphical display server (<code>type: x11server</code>) from containerized applications (<code>netpol/ocapplication: 'true'</code>) and session proxies (<code>netpol/ocuser: 'true'</code>).</p>
-<h3 id="ocuser-rights-type-x11server"><code>ocuser-rights</code> (<code>type: x11server</code>)</h3>
-<ul>
-<li><strong>Ingress from Applications (<code>netpol/ocapplication: 'true'</code>):</strong></li>
-<li><strong>TCP <code>6000</code>:</strong> X11 display protocol rendering.</li>
-<li><strong>TCP <code>4713</code>:</strong> PulseAudio sound streaming.</li>
-<li><strong>TCP <code>631</code>:</strong> CUPS printing daemon.</li>
-<li><strong>Ingress from User Session Proxies (<code>netpol/ocuser: 'true'</code>):</strong></li>
-<li><strong>TCP <code>6081</code>:</strong> VNC / Websockify HTML5 display stream.</li>
-<li><strong>TCP <code>29780–29789</code>:</strong> Reserved dynamic node port range.</li>
-<li><strong>Egress (Direct Internet &amp; Auth Access):</strong></li>
-<li><strong>Port <code>53</code> (ANY):</strong> DNS resolution.</li>
-<li><strong>Port <code>80</code> (TCP) &amp; <code>443</code> (ANY):</strong> Web browsing (HTTP/HTTPS/HTTP3).</li>
-<li><strong>Port <code>88</code> (ANY):</strong> Kerberos KDC authentication.</li>
-</ul>
-<h3 id="ocapplications-permits-netpolocapplication-true"><code>ocapplications-permits</code> (<code>netpol/ocapplication: 'true'</code>)</h3>
-<ul>
-<li><strong>Egress to <code>type: x11server</code>:</strong> TCP <code>6000</code> (X11), <code>4713</code> (PulseAudio), <code>631</code> (CUPS).</li>
-<li><strong>Egress to Any Destination:</strong> Port <code>53</code> (ANY), <code>443</code> (ANY), <code>80</code> (TCP), <code>88</code> (ANY).</li>
-</ul>
-<h3 id="ocuser-permits-netpolocuser-true"><code>ocuser-permits</code> (<code>netpol/ocuser: 'true'</code>)</h3>
-<ul>
-<li><strong>Egress to <code>type: x11server</code>:</strong> TCP <code>6081</code> (Websockify), <code>29780–29789</code> (reserved), and <code>631</code> (CUPS).</li>
-</ul>
+<h2 id="4-pod-label-reference-guide">4. Pod Label Reference Guide</h2>
+<p>To grant a pod permission to communicate with specific services or external endpoints, apply the corresponding labels from the table below to the pod metadata:</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Pod Label</th>
+<th style="text-align: left;">Target Destination / Entity</th>
+<th style="text-align: left;">Authorized Ports &amp; Protocols</th>
+<th style="text-align: left;">Granted Capability</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>netpol/api: 'true'</code></td>
+<td style="text-align: left;"><code>kube-apiserver</code> &amp; CIDR <code>10.96.0.0/12</code></td>
+<td style="text-align: left;">TCP <code>443</code>, <code>6443</code>, <code>8443</code></td>
+<td style="text-align: left;">Access to the Kubernetes API Server for pod orchestration.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>netpol/auth: 'true'</code></td>
+<td style="text-align: left;"><code>world</code></td>
+<td style="text-align: left;">TCP <code>443</code>, ANY <code>88</code></td>
+<td style="text-align: left;">Outbound authentication via external OAuth (<code>443</code>) and Kerberos (<code>88</code>).</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>netpol/cifs: 'true'</code></td>
+<td style="text-align: left;"><code>world</code></td>
+<td style="text-align: left;">UDP <code>137</code>, <code>138</code>; TCP <code>139</code>, <code>445</code>, <code>2049</code></td>
+<td style="text-align: left;">Outbound mounting of external SMB/CIFS and NFS file shares.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>netpol/console: 'true'</code></td>
+<td style="text-align: left;"><code>run: console-od</code></td>
+<td style="text-align: left;">TCP <code>8000</code></td>
+<td style="text-align: left;">Access to the abcdesktop web console service.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>netpol/dns: 'true'</code></td>
+<td style="text-align: left;"><code>kube-dns</code> (<code>kube-system</code>)</td>
+<td style="text-align: left;">ANY <code>53</code></td>
+<td style="text-align: left;">Cluster internal and external DNS resolution.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>netpol/graylog: 'true'</code></td>
+<td style="text-align: left;"><code>graylog</code> (<code>kube-monitor</code>)</td>
+<td style="text-align: left;">UDP <code>1514</code>, TCP <code>12201</code></td>
+<td style="text-align: left;">Forwarding syslog and GELF log streams to Graylog.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>netpol/https: 'true'</code></td>
+<td style="text-align: left;"><code>world</code></td>
+<td style="text-align: left;">ANY <code>443</code></td>
+<td style="text-align: left;">General outbound HTTPS/QUIC web access.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>netpol/ldaps: 'true'</code></td>
+<td style="text-align: left;"><code>run: openldap-od</code> &amp; <code>world</code></td>
+<td style="text-align: left;">TCP <code>389</code>, <code>636</code> <em>(+ <code>10389</code>, <code>10636</code> internal)</em></td>
+<td style="text-align: left;">Access to internal OpenLDAP and external LDAP/LDAPS directories.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>netpol/memcached: 'true'</code></td>
+<td style="text-align: left;"><code>run: memcached-od</code></td>
+<td style="text-align: left;">TCP <code>11211</code></td>
+<td style="text-align: left;">Access to the Memcached caching service.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>netpol/metrics: 'true'</code></td>
+<td style="text-align: left;"><code>nginx</code>, <code>pyos</code>, <code>mongodb</code>, <code>memcached</code>, <code>speedtest</code></td>
+<td style="text-align: left;">Target service ports</td>
+<td style="text-align: left;">Applied to monitoring pods in <code>kube-monitor</code> to scrape metrics.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>netpol/mongodb: 'true'</code></td>
+<td style="text-align: left;"><code>run: mongodb-od</code></td>
+<td style="text-align: left;">TCP <code>27017</code></td>
+<td style="text-align: left;">Access to the MongoDB database service.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>netpol/nginx: 'true'</code></td>
+<td style="text-align: left;"><code>run: nginx-od</code></td>
+<td style="text-align: left;">TCP <code>8000</code></td>
+<td style="text-align: left;">Access to the Nginx front-end web server.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>netpol/ocapplication: 'true'</code></td>
+<td style="text-align: left;"><code>type: 'x11server'</code>, <code>kube-dns</code>, <code>world</code></td>
+<td style="text-align: left;">TCP <code>6000</code>, <code>4713</code>, <code>631</code>, <code>80</code>; ANY <code>53</code>, <code>443</code>, <code>88</code></td>
+<td style="text-align: left;">Marks containerized user applications (display, audio, print, DNS, web).</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>netpol/ocuser: 'true'</code></td>
+<td style="text-align: left;"><code>type: 'x11server'</code></td>
+<td style="text-align: left;">TCP <code>6081</code>, <code>29780-29789</code> <em>(+ <code>631</code> egress)</em></td>
+<td style="text-align: left;">Access to user desktop VNC/Websockify streaming ports.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>netpol/pyos: 'true'</code></td>
+<td style="text-align: left;"><code>run: pyos-od</code> &amp; <code>run: nginx-od</code></td>
+<td style="text-align: left;">TCP <code>8000</code></td>
+<td style="text-align: left;">Access to the <code>pyos</code> control plane API and Nginx front-end.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>netpol/router: 'true'</code></td>
+<td style="text-align: left;"><code>run: nginx-od</code></td>
+<td style="text-align: left;">TCP <code>8000</code></td>
+<td style="text-align: left;">Forwards incoming traffic from router pods to Nginx.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>netpol/smtp: 'true'</code></td>
+<td style="text-align: left;"><code>world</code></td>
+<td style="text-align: left;">TCP <code>25</code>, <code>465</code>, <code>587</code></td>
+<td style="text-align: left;">Outbound email delivery via SMTP/SMTPS.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>netpol/speedtest: 'true'</code></td>
+<td style="text-align: left;"><code>run: speedtest-od</code></td>
+<td style="text-align: left;">TCP <code>8080</code></td>
+<td style="text-align: left;">Access to the network bandwidth speedtest service.</td>
+</tr>
+</tbody>
+</table>
 <hr />
-<h2 id="5-external-services-cluster-api-observability-permits">5. External Services, Cluster API &amp; Observability Permits</h2>
-<p>These policies attach to pods via capability labels to grant outbound access to external infrastructure or cluster-level services:</p>
+<h2 id="5-security-audit-hardening-recommendations">5. Security Audit &amp; Hardening Recommendations</h2>
+<p>While the manifest enforces strong baseline micro-segmentation across core services, a security audit reveals several overly permissive rules, unused/demo configurations, and opportunities for tighter defense-in-depth controls.</p>
+<h3 id="51-summary-of-identified-risks">5.1 Summary of Identified Risks</h3>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Severity</th>
+<th style="text-align: left;">Policy / Component</th>
+<th style="text-align: left;">Finding</th>
+<th style="text-align: left;">Potential Impact</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>High</strong></td>
+<td style="text-align: left;"><code>ldap-rights</code></td>
+<td style="text-align: left;">Ingress rule omits <code>fromEndpoints</code> / <code>fromEntities</code>, allowing traffic from <strong>all internal and external sources</strong> on LDAP ports (<code>389</code>, <code>636</code>, <code>10389</code>, <code>10636</code>).</td>
+<td style="text-align: left;">Any compromised pod in the cluster (or external caller if exposed) can query or brute-force the directory service.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Medium</strong></td>
+<td style="text-align: left;"><code>router-rights</code></td>
+<td style="text-align: left;">Ingress rule omits source selectors (<code>fromEndpoints</code> / <code>fromEntities</code>) on ports <code>8000</code> and <code>8443</code>.</td>
+<td style="text-align: left;">Any pod in the cluster can directly bypass front-end ingress controllers and hit <code>router-od</code>.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Medium</strong></td>
+<td style="text-align: left;"><code>ldap-rights</code> &amp; <code>ldap-permits</code></td>
+<td style="text-align: left;">Cleartext LDAP (<code>389</code>, <code>10389</code>) and non-standard demo ports (<code>10389</code>, <code>10636</code>) are enabled by default.</td>
+<td style="text-align: left;">Credentials or directory queries transmitted over port <code>389</code> are vulnerable to sniffing; demo ports expand the attack surface.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Medium</strong></td>
+<td style="text-align: left;"><code>ocapplications-permits</code> &amp; <code>ocuser-rights</code></td>
+<td style="text-align: left;">Unrestricted egress to <code>world</code> on ports <code>80</code>, <code>443</code>, and <code>88</code>, plus cleartext HTTP (<code>80</code>) and SMB/NetBIOS (<code>137-139</code>) in <code>storage-permits</code>.</td>
+<td style="text-align: left;">Malicious or compromised user sessions/apps can exfiltrate data to arbitrary internet endpoints or abuse legacy protocols.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Low</strong></td>
+<td style="text-align: left;"><code>pyos-rights</code> &amp; <code>ocuser-rights</code></td>
+<td style="text-align: left;">Missing explicit egress rules on <code>pyos-rights</code> for databases/K8s API (relying entirely on additive <code>netpol/*</code> labels) and asymmetric port <code>631</code> in <code>ocuser-permits</code>.</td>
+<td style="text-align: left;">Configuration drift if pod labels are misapplied; minor policy hygiene issue on port <code>631</code> (allowed in <code>ocuser-permits</code> egress but denied in <code>ocuser-rights</code> ingress).</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Info</strong></td>
+<td style="text-align: left;"><code>abcdesktop-rights</code></td>
+<td style="text-align: left;">Commented-out allow-all baseline policy remains in the manifest.</td>
+<td style="text-align: left;">Risk of accidental uncommenting during maintenance, which would disable default-deny isolation across the entire namespace.</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h3 id="52-actionable-hardening-recommendations">5.2 Actionable Hardening Recommendations</h3>
+<h4 id="1-restrict-ingress-on-openldap-od-ldap-rights">1. Restrict Ingress on <code>openldap-od</code> (<code>ldap-rights</code>)</h4>
+<p>Add a <code>fromEndpoints</code> selector to <code>ldap-rights</code> so that only pods carrying <code>netpol/ldaps: 'true'</code> can reach the internal OpenLDAP server, and remove the demo ports (<code>10389</code>, <code>10636</code>) as well as cleartext port <code>389</code> if LDAPS (<code>636</code>) is supported:</p>
+<div class="highlight"><pre><span></span><code><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">cilium.io/v2</span>
+<span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">CiliumNetworkPolicy</span>
+<span class="nt">metadata</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ldap-rights</span>
+<span class="nt">spec</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">endpointSelector</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">matchLabels</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">run</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">openldap-od</span>
+<span class="w">  </span><span class="nt">ingress</span><span class="p">:</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">fromEndpoints</span><span class="p">:</span>
+<span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">matchLabels</span><span class="p">:</span>
+<span class="w">        </span><span class="nt">netpol/ldaps</span><span class="p">:</span><span class="w"> </span><span class="s">'true'</span>
+<span class="w">    </span><span class="nt">toPorts</span><span class="p">:</span>
+<span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">ports</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">port</span><span class="p">:</span><span class="w"> </span><span class="s">"636"</span>
+<span class="w">        </span><span class="nt">protocol</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">TCP</span>
+</code></pre></div>
+<h4 id="2-scope-ingress-on-router-od-router-rights">2. Scope Ingress on <code>router-od</code> (<code>router-rights</code>)</h4>
+<p>If external traffic enters through a dedicated Ingress Controller (e.g., <code>ingress-nginx</code> or Cilium Ingress/Gateway API), restrict <code>router-rights</code> ingress exclusively to that Ingress Controller's namespace/labels and <code>kube-monitor</code> instead of leaving <code>fromEndpoints</code> omitted:</p>
+<div class="highlight"><pre><span></span><code><span class="w">  </span><span class="nt">ingress</span><span class="p">:</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">fromEntities</span><span class="p">:</span>
+<span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ingress</span>
+<span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">host</span>
+<span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">remote-node</span>
+<span class="w">    </span><span class="nt">toPorts</span><span class="p">:</span>
+<span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">ports</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">port</span><span class="p">:</span><span class="w"> </span><span class="s">"8443"</span>
+<span class="w">        </span><span class="nt">protocol</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">TCP</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">port</span><span class="p">:</span><span class="w"> </span><span class="s">"8000"</span>
+<span class="w">        </span><span class="nt">protocol</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">TCP</span>
+</code></pre></div>
+<h4 id="3-enforce-encrypted-protocols-eliminate-legacy-ports">3. Enforce Encrypted Protocols &amp; Eliminate Legacy Ports</h4>
 <ul>
-<li><strong><code>coredns-permits</code> (<code>netpol/dns: 'true'</code>):</strong> Egress to TCP/UDP <code>53</code> (unrestricted destination; <code>kube-system</code> restriction is commented out).</li>
-<li><strong><code>apiserver-permits</code> (<code>netpol/api: 'true'</code>):</strong> Egress to the <code>kube-apiserver</code> entity on TCP <code>6443</code> / <code>8443</code>, plus CIDR <code>10.96.0.0/12</code> on TCP <code>443</code> (used by <code>pyos</code> to spawn and manage user desktop pods).</li>
-<li><strong><code>authentication-permits</code> (<code>netpol/auth: 'true'</code>):</strong> Egress to TCP <code>443</code> (OAuth) and Port <code>88</code> ANY (Kerberos).</li>
-<li><strong><code>ldap-permits</code> (<code>netpol/ldaps: 'true'</code>) &amp; <code>ldap-rights</code> (<code>run: openldap-od</code>):</strong> Egress/Ingress on TCP <code>389</code> (LDAP), <code>636</code> (LDAPS), and demo ports <code>10389</code> / <code>10636</code>.</li>
-<li><strong><code>smtp-permits</code> (<code>netpol/smtp: 'true'</code>):</strong> Egress to TCP <code>25</code>, <code>587</code>, and <code>465</code> for outbound email delivery.</li>
-<li><strong><code>https-permits</code> (<code>netpol/https: 'true'</code>):</strong> Egress to <code>0.0.0.0/0</code> on TCP <code>443</code> and UDP <code>443</code> (QUIC / HTTP/3).</li>
-<li><strong><code>storage-permits</code> (<code>netpol/cifs: 'true'</code>):</strong> Egress to <code>0.0.0.0/0</code> for SMB/CIFS (<code>137/UDP</code>, <code>138/UDP</code>, <code>139/TCP</code>, <code>445/TCP</code>) and NFS (<code>2049/TCP</code>).</li>
-<li><strong><code>graylog-permits</code> (<code>netpol/graylog: 'true'</code>):</strong> Egress to <code>k8s-app: graylog</code> in namespace <code>kube-monitor</code> on UDP <code>1514</code> (Syslog) and TCP <code>12201</code> (GELF).</li>
+<li><strong>LDAP (<code>ldap-permits</code>):</strong> Remove TCP <code>389</code> and demo ports <code>10389</code>/<code>10636</code> in production to enforce TLS-encrypted LDAPS (<code>636</code>).</li>
+<li><strong>Storage (<code>storage-permits</code>):</strong> Remove NetBIOS ports (<code>UDP 137</code>, <code>UDP 138</code>, <code>TCP 139</code>) unless legacy Windows file sharing is strictly required; restrict egress to SMBv3 (<code>TCP 445</code>) or NFSv4 (<code>TCP 2049</code>) targeting specific file server CIDRs (<code>toCIDR</code>) rather than <code>world</code>.</li>
+<li><strong>SMTP (<code>smtp-permits</code>):</strong> Remove cleartext port <code>25</code> if your mail relay supports STARTTLS (<code>587</code>) or SMTPS (<code>465</code>), and restrict destination IPs/FQDNs to your corporate mail relay.</li>
 </ul>
-<hr />
-<h2 id="6-network-flow-diagrams-mermaid">6. Network Flow Diagrams (Mermaid)</h2>
-<h3 id="61-control-plane-routing-backend-services">6.1 Control Plane, Routing &amp; Backend Services</h3>
-<pre class="mermaid"><code>flowchart LR
-    Client([External User / Browser]) --&gt;|TCP 8000, 8443| Router[router-od]
-
-    subgraph abcdesktop Namespace
-        Router --&gt;|TCP 8000| Nginx[nginx-od]
-        Nginx --&gt;|TCP 8000| PyOS[pyos-od]
-        Nginx --&gt;|TCP 8000| Console[console-od]
-        Nginx --&gt;|TCP 8080| Speedtest[speedtest-od]
-
-        PyOS &lt;--&gt;|TCP 8000 Sync| PyOS
-        PyOS --&gt;|TCP 11211| Memcached[memcached-od]
-        PyOS --&gt;|TCP 27017| MongoDB[mongodb-od]
-        PyOS --&gt;|TCP 389, 636| OpenLDAP[openldap-od]
-    end
-
-    subgraph Cluster &amp; External
-        PyOS --&gt;|TCP 6443, 8443, 443| K8sAPI[(kube-apiserver)]
-        PyOS --&gt;|TCP 443| OAuth([External OAuth / Internet])
-        PyOS --&gt;|UDP 1514, TCP 12201| Graylog[Graylog in kube-monitor]
-        Prom[Prometheus in kube-monitor] --&gt;|Scrape Metrics| Nginx &amp; PyOS &amp; Memcached &amp; MongoDB &amp; Speedtest
-    end</code></pre>
-<h3 id="62-user-desktop-session-x11-application-flows">6.2 User Desktop Session &amp; X11 Application Flows</h3>
-<pre class="mermaid"><code>flowchart TB
-    subgraph User Session Pods
-        Proxy["Session Proxy
-(netpol/ocuser: 'true')"]
-        X11["Graphical Desktop
-(type: 'x11server')"]
-        App["Containerized App
-(netpol/ocapplication: 'true')"]
-    end
-
-    Proxy --&gt;|TCP 6081 VNC/Websockify
-TCP 29780-29789 Reserved
-TCP 631 CUPS| X11
-    App --&gt;|TCP 6000 X11 Display
-TCP 4713 PulseAudio
-TCP 631 CUPS| X11
-
-    subgraph External &amp; Infrastructure
-        DNS[(DNS Servers :53)]
-        Web([Internet HTTP/HTTPS :80, :443])
-        KDC[(Kerberos KDC :88)]
-        Storage[(SMB/CIFS :445 / NFS :2049)]
-    end
-
-    X11 --&gt;|Port 53, 80, 443, 88| DNS &amp; Web &amp; KDC
-    App --&gt;|Port 53, 80, 443, 88| DNS &amp; Web &amp; KDC
-    X11 -.-&gt;|If netpol/cifs: 'true'| Storage</code></pre>
-<hr />
-<h2 id="7-security-audit-hardening-recommendations">7. Security Audit &amp; Hardening Recommendations</h2>
-<p>While the policy architecture uses clean capability-based decoupling, several rules introduce significant security risks in a multi-tenant or production environment.</p>
-<h3 id="high-severity-findings">High-Severity Findings</h3>
-<ol>
-<li><strong>Unrestricted Egress to Private Cluster CIDRs (<code>0.0.0.0/0</code>)</strong></li>
-<li><strong>Risk:</strong> Policies such as <code>https-permits</code>, <code>storage-permits</code>, <code>pyos-rights</code>, <code>ocuser-rights</code>, and <code>ocapplications-permits</code> allow outbound traffic to <code>0.0.0.0/0</code> (or omit <code>toCIDRSet</code> entirely). A compromised user desktop (<code>x11server</code>) or application pod (<code>ocapplication</code>) can scan and connect to internal Kubernetes pod networks (<code>10.244.0.0/16</code>), service CIDRs, node IPs, or cloud metadata endpoints (<code>169.254.169.254</code>) on ports <code>80</code>, <code>443</code>, <code>445</code>, or <code>2049</code>.</li>
-<li>
-<p><strong>Hardening:</strong> Uncomment and enforce <code>toCIDRSet</code> blocks with <code>except:</code> rules excluding internal pod/service/node CIDRs and link-local metadata ranges (<code>169.254.0.0/16</code>), or use Cilium <code>toEntities: ["world"]</code> for internet-only traffic.</p>
-</li>
-<li>
-<p><strong>Unauthenticated X11 TCP Exposure (<code>ocuser-rights</code>)</strong></p>
-</li>
-<li><strong>Risk:</strong> <code>ocuser-rights</code> opens TCP port <code>6000</code> (raw X11) to any pod carrying <code>netpol/ocapplication: 'true'</code>. Because X11 lacks built-in transport encryption and strong per-client isolation, a rogue or compromised application pod could potentially sniff keystrokes or inject X11 events into the user's desktop session if MIT-MAGIC-COOKIE protections are bypassed.</li>
-<li><strong>Hardening:</strong> Ensure strict Xauthority cookie generation per container, and isolate user namespaces or enforce strict pod-level label matching (e.g., matching a unique session ID label) so an app from User A cannot reach User B's <code>x11server</code> pod.</li>
-</ol>
-<h3 id="medium-severity-findings">Medium-Severity Findings</h3>
-<ol>
-<li><strong>Cross-Tenant Lateral Movement Between User Sessions</strong></li>
-<li><strong>Risk:</strong> <code>ocuser-permits</code> allows any pod with <code>netpol/ocuser: 'true'</code> to connect to <em>any</em> pod with <code>type: 'x11server'</code> on ports <code>6081</code> and <code>29780–29789</code>. Similarly, <code>ocapplications-permits</code> allows any app pod to reach <em>any</em> <code>x11server</code> pod. If multiple users run in the same namespace, pods are not isolated per user session. Make sure that only <code>router</code> pods set the label <code>netpol/ocuser: 'true'</code>.</li>
-<li>
-<p><strong>Hardening:</strong> Deploy each user session in a dedicated namespace or enforce matching session/user labels via Cilium <code>CiliumClusterwideNetworkPolicy</code> / admission webhooks.</p>
-</li>
-<li>
-<p><strong>Overly Permissive <code>router-rights</code> and <code>router-permits</code> Mismatch</strong></p>
-</li>
-<li><strong>Risk:</strong> <code>router-rights</code> accepts ingress on ports <code>8000</code> and <code>8443</code> from <em>any</em> source (<code>fromEndpoints</code> is commented out). Furthermore, <code>router-permits</code> grants <code>netpol/router: 'true'</code> egress to <code>run: nginx-od</code>, whereas <code>nginx-rights</code> requires the source pod to have <code>netpol/nginx: 'true'</code></li>
-<li>
-<p><strong>Hardening:</strong> Restrict <code>router-rights</code> ingress strictly to the Ingress Controller / LoadBalancer entities, and align <code>router-permits</code> and <code>nginx-rights</code> labels so <code>router-od</code> is explicitly authorized by <code>nginx-rights</code>.</p>
-</li>
-<li>
-<p><strong>Broad DNS, LDAP, and SMTP Egress Targets</strong></p>
-</li>
-<li><strong>Risk:</strong> <code>coredns-permits</code>, <code>ldap-permits</code>, and <code>smtp-permits</code> specify <code>toPorts</code> without <code>toEndpoints</code> or <code>toCIDRSet</code>, permitting connections to any IP on ports <code>53</code>, <code>389/636</code>, and <code>25/465/587</code>. Unconstrained DNS (<code>53</code>) enables DNS tunneling/exfiltration, and open port <code>25</code> enables spam relay abuse from compromised pods.</li>
-<li>
-<p><strong>Hardening:</strong> Scope <code>coredns-permits</code> strictly to <code>k8s-app: kube-dns</code> in <code>kube-system</code> (as noted in the manifest comments), and restrict LDAP and SMTP egress to explicit internal directory/mail server IPs or FQDNs (<code>toFQDNs</code>).</p>
-</li>
-<li>
-<p><strong>Cleartext &amp; Demo Ports Enabled in Production Manifest</strong></p>
-</li>
-<li><strong>Risk:</strong> <code>ldap-permits</code> and <code>ldap-rights</code> allow plaintext LDAP (<code>389</code>) and demo ports (<code>10389</code>, <code>10636</code>). <code>ocuser-rights</code> and <code>ocapplications-permits</code> allow plaintext HTTP (<code>80</code>).</li>
-<li><strong>Hardening:</strong> Remove demo ports (<code>10389</code>, <code>10636</code>) and deprecate plaintext <code>389</code> in favor of LDAPS (<code>636</code>).</li>
-</ol>
+<h4 id="4-constrain-world-egress-with-tocidr-or-tofqdns">4. Constrain <code>world</code> Egress with <code>toCIDR</code> or <code>toFQDNs</code></h4>
+<p>Instead of granting blanket <code>toEntities: [world]</code> access:
+* <strong>Identity Providers (<code>authentication-permits</code>, <code>pyos-rights</code>):</strong> Use Cilium's DNS-aware <code>toFQDNs</code> rules to restrict outbound port <code>443</code> traffic solely to your OAuth/OIDC provider domains (e.g., <code>login.microsoftonline.com</code>, <code>accounts.google.com</code>, or internal Keycloak FQDNs).
+* <strong>User Sessions (<code>ocuser-rights</code>, <code>ocapplications-permits</code>):</strong> If corporate policy requires web filtering, route user egress through an explicit HTTP/HTTPS proxy CIDR or apply <code>toFQDNs</code> allowlists.</p>
+<h4 id="5-clean-up-policy-hygiene-default-deny-safeguards">5. Clean Up Policy Hygiene &amp; Default-Deny Safeguards</h4>
+<ul>
+<li><strong>Remove <code>abcdesktop-rights</code>:</strong> Delete the commented-out <code>abcdesktop-rights</code> block from production manifests to prevent accidental activation of namespace-wide allow-all rules.</li>
+<li><strong>Align <code>ocuser-permits</code>:</strong> Remove TCP <code>631</code> (CUPS) from <code>ocuser-permits</code> egress, as <code>ocuser-rights</code> explicitly restricts printing traffic to <code>netpol/ocapplication: 'true'</code> pods only.</li>
+<li><strong>Add Explicit Egress Deny Fallback:</strong> Ensure Cilium is configured with policy enforcement mode set to <code>default</code> (or <code>always</code>) so that any pod without a matching policy cannot bypass segmentation.</li>
+</ul>
 
 
 
