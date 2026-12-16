@@ -22,6 +22,67 @@ These services follow a strict symmetric pairing between `*-rights` (server ingr
 | **Console** | `run: console-od` | `netpol/console: 'true'` | `8000 / TCP` | Not configured |
 | **Speedtest** | `run: speedtest-od` | `netpol/speedtest: 'true'` | `8080 / TCP` | Allowed (`netpol/metrics: 'true'`) |
 
+```mermaid
+flowchart TD
+    %% Définition des styles
+    classDef external fill:#f9f,stroke:#333,stroke-width:2px,color:#000
+    classDef infra fill:#e1f5fe,stroke:#0277bd,stroke-width:2px,color:#000
+    classDef core fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#000
+    classDef user fill:#fff3e0,stroke:#ef6c00,stroke-width:2px,color:#000
+
+    %% Entités Externes & Système
+    World((Internet / World)):::external
+    KubeDNS[kube-dns<br/>ns: kube-system]:::infra
+    KubeAPI[kube-apiserver]:::infra
+    KubeMon[kube-monitor<br/>Metrics & Graylog]:::infra
+
+    %% Composants Core abcdesktop
+    Router[router-od]:::core
+    Nginx[nginx-od]:::core
+    Pyos[pyos-od]:::core
+    Console[console-od]:::core
+    Speedtest[speedtest-od]:::core
+    Mongo[mongodb-od]:::core
+    Memcached[memcached-od]:::core
+    OpenLDAP[openldap-od]:::core
+
+    %% Espace Utilisateur
+    X11[x11server<br/>Session Utilisateur]:::user
+    OcApp[ocapplication<br/>Conteneur App]:::user
+
+    %% Flux Entrants Globaux
+    World -->|TCP 8000, 8443| Router
+    World -->|TCP 389, 636, 10389, 10636| OpenLDAP
+
+    %% Flux Internes Core
+    Router -->|TCP 8000| Nginx
+    Nginx -->|TCP 8000| Nginx
+    Pyos -->|TCP 8000| Nginx
+    Pyos <-->|TCP 8000| Pyos
+    Console -->|TCP 8000| Console
+    Speedtest -->|TCP 8080| Speedtest
+
+    %% Flux vers les Bases de Données & Auth
+    Pyos -.->|TCP 27017| Mongo
+    Pyos -.->|TCP 11211| Memcached
+    Pyos -.->|TCP 389, 636, 10389, 10636| OpenLDAP
+
+    %% Flux Espace Utilisateur
+    OcApp -->|TCP 6000 X11<br/>TCP 4713 Audio<br/>TCP 631 Print| X11
+    Pyos -.->|TCP 6081 VNC<br/>TCP 29780-29789| X11
+
+    %% Flux vers Infrastructure K8s
+    Pyos -.->|TCP 443, 6443, 8443| KubeAPI
+    X11 -->|ANY 53| KubeDNS
+    OcApp -->|ANY 53| KubeDNS
+    KubeMon -->|Metrics| Nginx & Pyos & Mongo & Memcached & Speedtest
+
+    %% Flux Sortants vers World
+    Pyos -->|TCP 443 OAuth| World
+    X11 -->|TCP/UDP 80, 443, 88| World
+    OcApp -->|TCP/UDP 80, 443, 88| World
+```
+
 ### `pyos` (Control Plane / Orchestrator)
 
 * **`pyos-rights` (`run: pyos-od`):**
