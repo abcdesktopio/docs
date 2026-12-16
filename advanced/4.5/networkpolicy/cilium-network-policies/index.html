@@ -5320,9 +5320,11 @@
 <h1 id="ciliumnetworkpolicy-architecture-security-audit-for-abcdesktop-v45">CiliumNetworkPolicy Architecture &amp; Security Audit for abcdesktop (v4.5)</h1>
 <h2 id="1-overview-design-philosophy">1. Overview &amp; Design Philosophy</h2>
 <p>The <code>netpol-ciliumnetworkpolicy-4.5.yaml</code> manifest defines the micro-segmentation and network traffic rules for <strong>abcdesktop</strong> running on Kubernetes with the <strong>Cilium CNI</strong> (<code>cilium.io/v2</code>). </p>
-<p>Rather than relying purely on static pod-to-pod selectors, the configuration adopts a <strong>Role-Based / Capability-Based Labeling Model</strong> split into two distinct policy types:
-* <strong><code>*-rights</code> (Ingress / Target Policies):</strong> Attached to destination workloads (identified by <code>run: &lt;service&gt;-od</code> or <code>type: x11server</code>). They define <em>who</em> is permitted to talk to the service and on <em>which</em> ports.
-* <strong><code>*-permits</code> (Egress / Client Policies):</strong> Attached to source pods via capability labels (<code>netpol/&lt;capability&gt;: 'true'</code>). Granting a pod a label like <code>netpol/mongodb: 'true'</code> automatically authorizes its outbound traffic to the MongoDB service on TCP port <code>27017</code>.</p>
+<p>Rather than relying purely on static pod-to-pod selectors, the configuration adopts a <strong>Role-Based / Capability-Based Labeling Model</strong> split into two distinct policy types:</p>
+<ul>
+<li><strong><code>*-rights</code> (Ingress / Target Policies):</strong> Attached to destination workloads (identified by <code>run: &lt;service&gt;-od</code> or <code>type: x11server</code>). They define <em>who</em> is permitted to talk to the service and on <em>which</em> ports.</li>
+<li><strong><code>*-permits</code> (Egress / Client Policies):</strong> Attached to source pods via capability labels (<code>netpol/&lt;capability&gt;: 'true'</code>). Granting a pod a label like <code>netpol/mongodb: 'true'</code> automatically authorizes its outbound traffic to the MongoDB service on TCP port <code>27017</code>.</li>
+</ul>
 <hr />
 <h2 id="2-global-baseline-policy">2. Global Baseline Policy</h2>
 <h3 id="abcdesktop-rights"><code>abcdesktop-rights</code></h3>
