@@ -5639,6 +5639,64 @@
 </tr>
 </tbody>
 </table>
+<pre class="mermaid"><code>flowchart TD
+    %% Définition des styles
+    classDef external fill:#f9f,stroke:#333,stroke-width:2px,color:#000
+    classDef infra fill:#e1f5fe,stroke:#0277bd,stroke-width:2px,color:#000
+    classDef core fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#000
+    classDef user fill:#fff3e0,stroke:#ef6c00,stroke-width:2px,color:#000
+
+    %% Entités Externes &amp; Système
+    World((Internet / World)):::external
+    KubeDNS[kube-dns&lt;br/&gt;ns: kube-system]:::infra
+    KubeAPI[kube-apiserver]:::infra
+    KubeMon[kube-monitor&lt;br/&gt;Metrics &amp; Graylog]:::infra
+
+    %% Composants Core abcdesktop
+    Router[router-od]:::core
+    Nginx[nginx-od]:::core
+    Pyos[pyos-od]:::core
+    Console[console-od]:::core
+    Speedtest[speedtest-od]:::core
+    Mongo[mongodb-od]:::core
+    Memcached[memcached-od]:::core
+    OpenLDAP[openldap-od]:::core
+
+    %% Espace Utilisateur
+    X11[x11server&lt;br/&gt;Session Utilisateur]:::user
+    OcApp[ocapplication&lt;br/&gt;Conteneur App]:::user
+
+    %% Flux Entrants Globaux
+    World --&gt;|TCP 8000, 8443| Router
+    World --&gt;|TCP 389, 636, 10389, 10636| OpenLDAP
+
+    %% Flux Internes Core
+    Router --&gt;|TCP 8000| Nginx
+    Nginx --&gt;|TCP 8000| Nginx
+    Pyos --&gt;|TCP 8000| Nginx
+    Pyos &lt;--&gt;|TCP 8000| Pyos
+    Console --&gt;|TCP 8000| Console
+    Speedtest --&gt;|TCP 8080| Speedtest
+
+    %% Flux vers les Bases de Données &amp; Auth
+    Pyos -.-&gt;|TCP 27017| Mongo
+    Pyos -.-&gt;|TCP 11211| Memcached
+    Pyos -.-&gt;|TCP 389, 636, 10389, 10636| OpenLDAP
+
+    %% Flux Espace Utilisateur
+    OcApp --&gt;|TCP 6000 X11&lt;br/&gt;TCP 4713 Audio&lt;br/&gt;TCP 631 Print| X11
+    Pyos -.-&gt;|TCP 6081 VNC&lt;br/&gt;TCP 29780-29789| X11
+
+    %% Flux vers Infrastructure K8s
+    Pyos -.-&gt;|TCP 443, 6443, 8443| KubeAPI
+    X11 --&gt;|ANY 53| KubeDNS
+    OcApp --&gt;|ANY 53| KubeDNS
+    KubeMon --&gt;|Metrics| Nginx &amp; Pyos &amp; Mongo &amp; Memcached &amp; Speedtest
+
+    %% Flux Sortants vers World
+    Pyos --&gt;|TCP 443 OAuth| World
+    X11 --&gt;|TCP/UDP 80, 443, 88| World
+    OcApp --&gt;|TCP/UDP 80, 443, 88| World</code></pre>
 <h3 id="pyos-control-plane-orchestrator"><code>pyos</code> (Control Plane / Orchestrator)</h3>
 <ul>
 <li><strong><code>pyos-rights</code> (<code>run: pyos-od</code>):</strong></li>
