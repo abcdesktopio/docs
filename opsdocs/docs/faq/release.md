@@ -17,9 +17,10 @@ We publish two releases per year, on January 1st and June 1st. The application i
 
 | Release | Status | Release Date | Kubernetes Requirements | Key Features | Documentation |
 |---|---|---|---|---|---|
-| 5.0 | dev | 2027-01-01 | Kubernetes >= 1.24, any container runtime | Applications run as pods or ephemeral containers; MPEG audio support | work in progress |
+| 5.0 | dev | 2027-06-01 | Kubernetes >= 1.24, any container runtime | replace cherrypy by fastapi | work in progress |
+| 4.5 | Stable | 2026-01-01 | Kubernetes >= 1.24, any container runtime | container uses only user account (without root account), cilium netpol support | Released |
 | 4.4 | Stable | 2026-06-01 | Kubernetes >= 1.24, any container runtime | Applications run as pods or ephemeral containers; MPEG audio support | Released |
-| 4.3 | Stable | 2026-01-01 | Kubernetes >= 1.24, any container runtime | Applications run as pods or ephemeral containers; MPEG audio support | Released |
+| 4.3 | Deprecated | 2026-01-01 | Kubernetes >= 1.24, any container runtime | Applications run as pods or ephemeral containers; MPEG audio support | Released |
 | 4.2 | Deprecated | 2025-06-01 | Kubernetes >= 1.24, any container runtime | Applications run as pods or ephemeral containers; MPEG audio support | Released |
 | 4.1 | Deprecated | 2025-06-01 | Kubernetes >= 1.24, any container runtime | Applications run as pods or ephemeral containers; MPEG audio support | Released |
 | 4.0 | Deprecated | 2025-01-01 | Kubernetes >= 1.24, any container runtime | Applications run as pods or ephemeral containers; MPEG audio support | Released |
