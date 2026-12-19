@@ -156,7 +156,7 @@ curl -sL https://raw.githubusercontent.com/abcdesktopio/conf/main/kubernetes/ins
 
     [INFO] If you're using a cloud provider
     [INFO] Forwarding abcdesktop service for you on port=30443
-    [INFO] For you setup is running the command 'kubectl port-forward router-od-647b77455d-nk677 --address 0.0.0.0 30443:80 -n abcdesktop'
+    [INFO] For you setup is running the command 'kubectl port-forward service/http-router --address 0.0.0.0 30443:80 -n abcdesktop'
     [OK] Please open your web browser and connect to
 
     [INFO] http://192.168.7.119:30443/
@@ -166,7 +166,7 @@ curl -sL https://raw.githubusercontent.com/abcdesktopio/conf/main/kubernetes/ins
 
 The install bash script sets up a `kubectl port-forward` tunnel, mapping TCP port 30443 on the local host to TCP port 80 on the router pod:
 
-`kubectl port-forward router-od-647b77455d-nk677 --address 0.0.0.0 30443:80 -n abcdesktop`
+`kubectl port-forward service/http-router --address 0.0.0.0 30443:80 -n abcdesktop`
 
 ```log
 [OK] Please open your web browser and connect to
