@@ -5498,7 +5498,7 @@ speedtest-od-7d7c95d754-dmt5j   1/1     Running   0          4m38s
 
 [INFO] If you're using a cloud provider
 [INFO] Forwarding abcdesktop service for you on port=30443
-[INFO] For you setup is running the command 'kubectl port-forward router-od-647b77455d-nk677 --address 0.0.0.0 30443:80 -n abcdesktop'
+[INFO] For you setup is running the command 'kubectl port-forward service/http-router --address 0.0.0.0 30443:80 -n abcdesktop'
 [OK] Please open your web browser and connect to
 
 [INFO] http://192.168.7.119:30443/
@@ -5506,7 +5506,7 @@ speedtest-od-7d7c95d754-dmt5j   1/1     Running   0          4m38s
 </details>
 <h2 id="how-to-connect">How to connect ?</h2>
 <p>The install bash script forwards TCP port 30443 to the router pod's TCP port 80</p>
-<p><code>kubectl port-forward router-od-647b77455d-nk677 --address 0.0.0.0 30443:80 -n abcdesktop</code></p>
+<p><code>kubectl port-forward service/http-router --address 0.0.0.0 30443:80 -n abcdesktop</code></p>
 <div class="highlight"><pre><span></span><code>[OK] Please open your web browser and connect to
 
 [INFO] http://192.168.7.119:30443/
