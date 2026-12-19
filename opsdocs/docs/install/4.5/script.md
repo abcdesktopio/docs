@@ -115,7 +115,7 @@ tags:
         [OK] Get a free TCP port from 30443
         [INFO] If you're using a cloud provider
         [INFO] Forwarding abcdesktop service for you on port=30443
-        [INFO] For you setup is running the command 'kubectl port-forward nginx-od-796c7d7d6b-lgnjb --address 0.0.0.0 30443:80 -n abcdesktop'
+        [INFO] For you setup is running the command 'kubectl service/http-router --address 0.0.0.0 30443:80 -n abcdesktop'
         [OK] Port-Forward successful
         [OK] Please open your web browser and connect to
 
