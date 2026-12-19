@@ -56,7 +56,7 @@ helm install my-abcdesktop abcdesktop/abcdesktop --version {{ abcdesktop.helm_la
 
     LOCAL_PORT=30443
     NAMESPACE=abcdesktop
-    kubectl port-forward $(kubectl get pods -l run=router-od -o jsonpath={.items..metadata.name} -n ${NAMESPACE} ) --address 0.0.0.0 "${LOCAL_PORT}:80" -n ${NAMESPACE}
+    kubectl port-forward service/http-router --address 0.0.0.0 "${LOCAL_PORT}:80" -n ${NAMESPACE}
 
     Open your web browser to http://localhost:30443
     ```
@@ -66,7 +66,7 @@ Once the Helm installation completes, forward the router pod's TCP port 80 to a 
 ```bash
 LOCAL_PORT=30443
 NAMESPACE=abcdesktop
-kubectl port-forward service/http-router  "${LOCAL_PORT}:80" -n ${NAMESPACE}
+kubectl port-forward service/http-router "${LOCAL_PORT}:80" -n ${NAMESPACE}
 ```
 
 Then open your web browser to `http://localhost:30443`
