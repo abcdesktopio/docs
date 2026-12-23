@@ -8,6 +8,16 @@ tags:
 ---
 
 
+## abcdesktop-sdk
+
+The [abcdesktop-dsk](https://abcdesktopio.github.io/abcdesktop-sdk/) documentation outlines a modular workflow for setting up infrastructure, deploying, developing, and testing ABCDesktop environments.
+
+Users begin by preparing a local registry and running an orchestrated Cluster installation that sets up Kind, Cilium/Hubble, Metrics Server, and Prometheus/Grafana monitoring. 
+Once the infrastructure is ready, the platform can be deployed for standard administration using scripts or Helm, or set up for active development via Skaffold. 
+
+The SDK also provides dedicated modules for account preparation, end-to-end (BDD) testing, k6 load campaigns, Bats shell testing, and security/module audits. Finally, it defines a standardized directory structure (src/main/ and src/test/) for building custom Make-based modules alongside shared utilities and documentation tools.
+
+
 ## Contribute to abcdesktop community
 
 The following rules apply to all contributions:
