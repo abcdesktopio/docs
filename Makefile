@@ -26,6 +26,12 @@ docs: build-mkdocs
 	# ls -la opsdocs/docs/applications
 	# mkdir -p opsdocs/docs/applications/icons
 	# cp oc.apps/icons/* opsdocs/docs/applications/icons
+     
+        # read release.md from abcdesktopio/conf repo
+        # cat file to opsdocs/docs/faq/release.md
+	echo "\n## Kubernetes supported versions\n" >> opsdocs/docs/faq/release.md
+	echo "\n - Selenium tests results conf/tests/conf-{{ abcdesktop.latest_release }}.test.js \n" >> opsdocs/docs/faq/release.md
+	curl https://raw.githubusercontent.com/abcdesktopio/conf/refs/heads/main/test-results.md >> opsdocs/docs/faq/release.md
 	mkdocs build -f opsdocs/mkdocs.yml
 
 serve: build-mkdocs
