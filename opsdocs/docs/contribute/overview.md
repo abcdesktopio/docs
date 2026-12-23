@@ -8,9 +8,9 @@ tags:
 ---
 
 
-## abcdesktop-sdk
+## Setting up infrastructure, deploying, developing, and testing with abcdesktop-sdk
 
-The [abcdesktop-dsk](https://abcdesktopio.github.io/abcdesktop-sdk/) documentation outlines a modular workflow for setting up infrastructure, deploying, developing, and testing ABCDesktop environments.
+The [abcdesktop-dsk](https://abcdesktopio.github.io/abcdesktop-sdk/) documentation outlines a modular workflow for setting up infrastructure, deploying, developing, and testing `abcdesktop` environments.
 
 Users begin by preparing a local registry and running an orchestrated Cluster installation that sets up Kind, Cilium/Hubble, Metrics Server, and Prometheus/Grafana monitoring. 
 Once the infrastructure is ready, the platform can be deployed for standard administration using scripts or Helm, or set up for active development via Skaffold. 
