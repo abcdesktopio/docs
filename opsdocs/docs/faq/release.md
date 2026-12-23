@@ -17,7 +17,7 @@ We publish two releases per year, on January 1st and June 1st. The application i
 
 | Release | Status | Release Date | Kubernetes Requirements | Key Features | Documentation |
 |---|---|---|---|---|---|
-| 5.0 | dev | 2027-06-01 | Kubernetes >= 1.39, any container runtime | replace cherrypy by fastapi, replace memcache and mongo by redis | work in progress |
+| 5.0 | dev | 2027-06-01 | Kubernetes >= 1.39, any container runtime | replace cherrypy by fastapi, replace memcache and mongo by redis, replace Ephemeral Container by Dynamic Containers | work in progress |
 | 4.5 | Stable | 2027-01-01 | Kubernetes >= 1.24, any container runtime | containers runAsNoRoot, cilium netpol support | Released |
 | 4.4 | Stable | 2026-06-01 | Kubernetes >= 1.24, any container runtime | Applications run as pods or ephemeral containers; MPEG audio support | Released |
 | 4.3 | Deprecated | 2026-01-01 | Kubernetes >= 1.24, any container runtime | Applications run as pods or ephemeral containers; MPEG audio support | Released |
