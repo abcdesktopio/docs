@@ -30,3 +30,5 @@ We publish two releases per year, on January 1st and June 1st. The application i
 | 3.0 | Deprecated | 2022-09-03 | Kubernetes >= 1.24, any container runtime | Applications run as pods or ephemeral containers | Released |
 | 2.9 | Deprecated | 2022-08-29 | Kubernetes < 1.24, Docker (dockerd) required as container runtime | Applications run as pods or Docker containers | Removed |
 | 1.1 | Deprecated | 2021-09-15 | Docker (dockerd) for personal use; Kubernetes for multi-user deployments | Applications run as Docker containers | Removed |
+
+
