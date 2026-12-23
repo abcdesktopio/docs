@@ -29,9 +29,14 @@ docs: build-mkdocs
      
         # read release.md from abcdesktopio/conf repo
         # cat file to opsdocs/docs/faq/release.md
-	echo "\n## Kubernetes supported versions\n" >> opsdocs/docs/faq/release.md
-	echo "\n - Selenium tests results conf/tests/conf-{{ abcdesktop.latest_release }}.test.js \n" >> opsdocs/docs/faq/release.md
-	curl https://raw.githubusercontent.com/abcdesktopio/conf/refs/heads/main/test-results.md >> opsdocs/docs/faq/release.md
+	# echo "\n## Kubernetes supported versions\n" >> opsdocs/docs/faq/release.md
+	# echo "\n - Selenium tests results conf/tests/conf-{{ abcdesktop.latest_release }}.test.js \n" >> opsdocs/docs/faq/release.md
+	git clone https://github.com/abcdesktopio/conf opsdocs/docs/faq/conf
+	mkdir -p opsdocs/docs/faq/test-results-screenshot
+	mv opsdocs/docs/faq/conf/img opsdocs/docs/faq/test-results-screenshot
+	rm -rf opsdocs/docs/faq/conf
+	curl -sL https://raw.githubusercontent.com/abcdesktopio/conf/refs/heads/main/test-results.md >> opsdocs/docs/faq/release.md
+	curl -sL https://raw.githubusercontent.com/abcdesktopio/conf/refs/heads/main/test-results-screenshot.md -o opsdocs/docs/faq/test-results-screenshot.md
 	mkdocs build -f opsdocs/mkdocs.yml
 
 serve: build-mkdocs
