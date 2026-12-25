@@ -5607,7 +5607,6 @@ graph TD
         CfgMongo[(ConfigMap &amp; Secret&lt;br/&gt;MongoDB)] -.-&gt; PodMongo
         CfgPyos[(ConfigMaps Templates &amp; JWT Secrets&lt;br/&gt;abcdesktop-config)] -.-&gt; PodPyos
         CfgVer[(ConfigMap&lt;br/&gt;version-config)] -.-&gt; PodConsole
-        SecJwt[(JWT Secrets)] -.-&gt; PodRouter
     end
 
     %% Styles
@@ -5619,7 +5618,7 @@ graph TD
     class SvcRouter,SvcWeb,SvcConsole,SvcSpeed,SvcPyos,SvcDesktop,SvcMongo,SvcMemcached,SvcLdap svc;
     class PodRouter,PodWeb,PodConsole,PodSpeed,PodPyos,PodMongo,PodMemcached,PodLdap workload;
     class PodUser dynamic;
-    class CfgMongo,CfgPyos,CfgVer,SecJwt config;</code></pre>
+    class CfgMongo,CfgPyos,CfgVer config;</code></pre>
 <p>The <code>kubernetes</code>, <code>mongodb</code>, <code>memcached</code>, <code>speedtest</code>, and <code>ldap</code> components are third-party projects and are not maintained by the abcdesktop.io project. These third-party products are required dependencies for full abcdesktop.io functionality; however, the abcdesktop.io project authors are not responsible for them.</p>
 <h2 id="desktop-creation-workflow">Desktop Creation Workflow</h2>
 <p>The following sequence diagram describes the full <code>create desktop</code> workflow, from initial HTTP request through WebSocket session establishment:</p>
