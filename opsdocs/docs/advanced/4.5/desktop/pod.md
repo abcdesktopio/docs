@@ -22,12 +22,12 @@ This chapter describes how to configure the `desktop.pod` and `desktop.envlocal`
 - `default_volumes` lists the available volumes in the pod
 - `default_volumes_mount` lists the default mounted volumes used by the pod
 - `graphical`: describes the graphical service 
-  - `spawner`: describes the command service (built in `graphical`)
-  - `broadcast`: describes the broadcast service (built in `graphical`)
-  - `webshell`: describes the remote shell service (built in `graphical`)
+- `spawner`: describes the command service (built in `graphical`)
+- `broadcast`: describes the broadcast service (built in `graphical`)
+- `webshell`: describes the remote shell service (built in `graphical`)
 - `filer`: describes the file download and upload service
 - `printer`: describes the printer service 
-  - `printerfile`: describes the file download service for the virtual printer queue (built in `printer`)
+- `printerfile`: describes the file download service for the virtual printer queue (built in `printer`)
 - `sound`: describes the sound container 
 - `init`: describes the init container 
 - `ephemeral_container`: describes how to start an application as an ephemeral container by default
@@ -215,6 +215,24 @@ desktop.pod : {
 - `securityContext`: defines privilege and access control settings for the desktop pod. The values `{{ supplementalGroups }}`, `{{ uidNumber }}`, and `{{ gidNumber }}` are substituted with LDAP-provided or default values during the desktop creation process. See [Configure a Security Context for a Pod or Container](https://kubernetes.io/docs/tasks/configure-pod-container/security-context/)
 - `tolerations`: [Tolerations allow the scheduler to schedule pods with matching taints.](https://kubernetes.io/docs/concepts/scheduling-eviction/taint-and-toleration/)
 
+## Service tcp ports table
+
+When required, each service may listen on a TCP port. The corresponding port assignments are defined in the following table.
+
+| **service** | **TCP port** |
+|---|---|
+| `pulseaudio_http_port` | 4714 |
+| `ws_tcp_bridge_tcp_port` | 6081 |
+| `xterm_tcp_port` | 29781 |
+| `printerfile_service_tcp_port` | 29782 |
+| `file_service_tcp_port` | 29783 |
+| `broadcast_tcp_port` | 29784 |
+| `snapshot_service_tcp_port` | 29785 |
+| `spawner_service_tcp_port` | 29786 |
+| `signalling_service_tcp_port` | 29787 |
+| `sound_service_tcp_port` | 29788 |
+| `microphone_service_tcp_port` | 29789 |
+| `gamepad_service_tcp_port` | 29790 |
 
 
 
