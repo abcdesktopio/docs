@@ -3053,6 +3053,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#service-tcp-ports-table" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Service tcp ports table
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#default_volumes-and-default_volumes_mount" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -5311,6 +5322,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#service-tcp-ports-table" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Service tcp ports table
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#default_volumes-and-default_volumes_mount" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -5637,6 +5659,66 @@
 <li><code>securityContext</code>: defines privilege and access control settings for the desktop pod. The values <code>{{ supplementalGroups }}</code>, <code>{{ uidNumber }}</code>, and <code>{{ gidNumber }}</code> are substituted with LDAP-provided or default values during the desktop creation process. See <a href="https://kubernetes.io/docs/tasks/configure-pod-container/security-context/">Configure a Security Context for a Pod or Container</a></li>
 <li><code>tolerations</code>: <a href="https://kubernetes.io/docs/concepts/scheduling-eviction/taint-and-toleration/">Tolerations allow the scheduler to schedule pods with matching taints.</a></li>
 </ul>
+<h2 id="service-tcp-ports-table">Service tcp ports table</h2>
+<p>When required, each service may listen on a TCP port. The corresponding port assignments are defined in the following table.</p>
+<table>
+<thead>
+<tr>
+<th><strong>service</strong></th>
+<th><strong>TCP port</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>pulseaudio_http_port</code></td>
+<td>4714</td>
+</tr>
+<tr>
+<td><code>ws_tcp_bridge_tcp_port</code></td>
+<td>6081</td>
+</tr>
+<tr>
+<td><code>xterm_tcp_port</code></td>
+<td>29781</td>
+</tr>
+<tr>
+<td><code>printerfile_service_tcp_port</code></td>
+<td>29782</td>
+</tr>
+<tr>
+<td><code>file_service_tcp_port</code></td>
+<td>29783</td>
+</tr>
+<tr>
+<td><code>broadcast_tcp_port</code></td>
+<td>29784</td>
+</tr>
+<tr>
+<td><code>snapshot_service_tcp_port</code></td>
+<td>29785</td>
+</tr>
+<tr>
+<td><code>spawner_service_tcp_port</code></td>
+<td>29786</td>
+</tr>
+<tr>
+<td><code>signalling_service_tcp_port</code></td>
+<td>29787</td>
+</tr>
+<tr>
+<td><code>sound_service_tcp_port</code></td>
+<td>29788</td>
+</tr>
+<tr>
+<td><code>microphone_service_tcp_port</code></td>
+<td>29789</td>
+</tr>
+<tr>
+<td><code>gamepad_service_tcp_port</code></td>
+<td>29790</td>
+</tr>
+</tbody>
+</table>
 <h2 id="default_volumes-and-default_volumes_mount"><code>default_volumes</code> and <code>default_volumes_mount</code></h2>
 <p><code>default_volumes</code> describes the volumes created for the desktop pod. All Kubernetes volume types are supported. See <a href="https://kubernetes.io/docs/concepts/storage/volumes/">Types of volumes</a>. By default, abcdesktop creates <code>emptyDir</code> volumes on the <code>Memory</code> medium, but you can customize volumes using any Kubernetes-supported volume type.</p>
 <blockquote>
