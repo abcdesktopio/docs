@@ -54,7 +54,7 @@ flowchart TD
 
 ```
 
-The abcdesktop.io project provides container images for `route`, `console`, `website`, `pyos`, and `user` (oc.user).
+The abcdesktop.io project provides container images for `route`, `console`, `website`, `pyos`, and `user` (a user desktop is a pod).
 
 The following detailed architecture diagram illustrates the complete design from the external entrypoint, including various services and their interactions.
 
