@@ -56,6 +56,68 @@ flowchart TD
 
 The abcdesktop.io project provides container images for `route`, `console`, `website`, `pyos`, and `user` (oc.user).
 
+The following detailed architecture diagram illustrates the complete design from the external entrypoint, including various services and their interactions.
+
+```
+mermaid
+---
+config:
+  theme: redux
+---
+graph TD
+    %% External Entrypoint
+    User((User / Browser)) -->|HTTP :80| SvcRouter[Service: http-router :80]
+
+    subgraph Kubernetes Namespace : abcdesktop
+        %% Routing & Frontend Layer
+        SvcRouter -->|:8000| PodRouter[Deployment: router-od<br/>nginx-router]
+        
+        PodRouter -->|HTTP :80| SvcWeb[Service: website :80]
+        PodRouter -->|HTTP :80| SvcConsole[Service: console :80]
+        PodRouter -->|HTTP :80| SvcSpeed[Service: speedtest :80]
+        PodRouter -->|API :8000| SvcPyos[Service: pyos :8000]
+        PodRouter -->|X11 / WebSocket Proxy| SvcDesktop[Headless Service: desktop<br/>clusterIP: None]
+
+        SvcWeb -->|:8000| PodWeb[Deployment: nginx-od<br/>Web Frontend]
+        SvcConsole -->|:8000| PodConsole[Deployment: console-od<br/>Admin Console]
+        SvcSpeed -->|:8080| PodSpeed[Deployment: speedtest-od<br/>LibreSpeed]
+        
+        %% Core Orchestrator (PYOS)
+        SvcPyos -->|:8000| PodPyos[Deployment: pyos-od<br/>Python Orchestrator]
+        
+        %% Dynamic User Pods
+        SvcDesktop -.-> PodUser[Dynamic User Pods<br/>label: type=x11server]
+        PodPyos ==>|K8s API: Create/Manage Pods, PVCs, Secrets<br/>via ServiceAccount: pyos-serviceaccount| PodUser
+
+        %% Data & Authentication Layer
+        PodPyos -->|TCP :27017| SvcMongo[Service: mongodb :27017]
+        PodPyos -->|TCP :11211| SvcMemcached[Service: memcached :11211]
+        PodPyos -->|LDAP/S :389 / :636| SvcLdap[Service: openldap :389/:636]
+
+        SvcMongo -->|:27017| PodMongo[StatefulSet: mongodb-od<br/>Database]
+        SvcMemcached -->|:11211| PodMemcached[Deployment: memcached-od<br/>In-Memory Cache]
+        SvcLdap -->|:10389/:10636| PodLdap[Deployment: openldap-od<br/>LDAP Directory]
+
+        %% Configurations & Secrets
+        CfgMongo[(ConfigMap & Secret<br/>MongoDB)] -.-> PodMongo
+        CfgPyos[(ConfigMaps Templates & JWT Secrets<br/>abcdesktop-config)] -.-> PodPyos
+        CfgVer[(ConfigMap<br/>version-config)] -.-> PodConsole
+        SecJwt[(JWT Secrets)] -.-> PodRouter
+    end
+
+    %% Styles
+    classDef svc fill:#e1f5fe,stroke:#0288d1,stroke-width:2px;
+    classDef workload fill:#e8f5e9,stroke:#388e3c,stroke-width:2px;
+    classDef dynamic fill:#fff3e0,stroke:#f57c00,stroke-width:2px,stroke-dasharray: 5 5;
+    classDef config fill:#f3e5f5,stroke:#7b1fa2,stroke-width:1px;
+
+    class SvcRouter,SvcWeb,SvcConsole,SvcSpeed,SvcPyos,SvcDesktop,SvcMongo,SvcMemcached,SvcLdap svc;
+    class PodRouter,PodWeb,PodConsole,PodSpeed,PodPyos,PodMongo,PodMemcached,PodLdap workload;
+    class PodUser dynamic;
+    class CfgMongo,CfgPyos,CfgVer,SecJwt config;
+```
+
+
 The `kubernetes`, `mongodb`, `memcached`, `speedtest`, and `ldap` components are third-party projects and are not maintained by the abcdesktop.io project. These third-party products are required dependencies for full abcdesktop.io functionality; however, the abcdesktop.io project authors are not responsible for them.
 
 ## Desktop Creation Workflow
