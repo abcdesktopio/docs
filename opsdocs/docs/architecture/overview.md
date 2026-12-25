@@ -101,7 +101,6 @@ graph TD
         CfgMongo[(ConfigMap & Secret<br/>MongoDB)] -.-> PodMongo
         CfgPyos[(ConfigMaps Templates & JWT Secrets<br/>abcdesktop-config)] -.-> PodPyos
         CfgVer[(ConfigMap<br/>version-config)] -.-> PodConsole
-        SecJwt[(JWT Secrets)] -.-> PodRouter
     end
 
     %% Styles
@@ -113,7 +112,7 @@ graph TD
     class SvcRouter,SvcWeb,SvcConsole,SvcSpeed,SvcPyos,SvcDesktop,SvcMongo,SvcMemcached,SvcLdap svc;
     class PodRouter,PodWeb,PodConsole,PodSpeed,PodPyos,PodMongo,PodMemcached,PodLdap workload;
     class PodUser dynamic;
-    class CfgMongo,CfgPyos,CfgVer,SecJwt config;
+    class CfgMongo,CfgPyos,CfgVer config;
 ```
 
 
