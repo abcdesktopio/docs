@@ -58,8 +58,7 @@ The abcdesktop.io project provides container images for `route`, `console`, `web
 
 The following detailed architecture diagram illustrates the complete design from the external entrypoint, including various services and their interactions.
 
-```
-mermaid
+``` mermaid
 ---
 config:
   theme: redux
