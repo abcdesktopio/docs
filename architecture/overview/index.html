@@ -5565,8 +5565,7 @@ flowchart TD
 </code></pre>
 <p>The abcdesktop.io project provides container images for <code>route</code>, <code>console</code>, <code>website</code>, <code>pyos</code>, and <code>user</code> (oc.user).</p>
 <p>The following detailed architecture diagram illustrates the complete design from the external entrypoint, including various services and their interactions.</p>
-<div class="highlight"><pre><span></span><code>mermaid
----
+<pre class="mermaid"><code>---
 config:
   theme: redux
 ---
@@ -5620,8 +5619,7 @@ graph TD
     class SvcRouter,SvcWeb,SvcConsole,SvcSpeed,SvcPyos,SvcDesktop,SvcMongo,SvcMemcached,SvcLdap svc;
     class PodRouter,PodWeb,PodConsole,PodSpeed,PodPyos,PodMongo,PodMemcached,PodLdap workload;
     class PodUser dynamic;
-    class CfgMongo,CfgPyos,CfgVer,SecJwt config;
-</code></pre></div>
+    class CfgMongo,CfgPyos,CfgVer,SecJwt config;</code></pre>
 <p>The <code>kubernetes</code>, <code>mongodb</code>, <code>memcached</code>, <code>speedtest</code>, and <code>ldap</code> components are third-party projects and are not maintained by the abcdesktop.io project. These third-party products are required dependencies for full abcdesktop.io functionality; however, the abcdesktop.io project authors are not responsible for them.</p>
 <h2 id="desktop-creation-workflow">Desktop Creation Workflow</h2>
 <p>The following sequence diagram describes the full <code>create desktop</code> workflow, from initial HTTP request through WebSocket session establishment:</p>
